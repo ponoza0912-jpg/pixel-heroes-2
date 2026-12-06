@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIXEL HEROES - ตรวจสอบ API</title>
+<style>body{font-family:system-ui,"Noto Sans Thai",sans-serif;background:#0d0a1f;color:#eee;max-width:640px;margin:0 auto;padding:16px;line-height:1.7}
+button{padding:10px 14px;margin:4px 0;border-radius:8px;border:0;background:#f59e0b;font-weight:700;cursor:pointer}input{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid #556;background:#15112e;color:#fff}pre{background:#15112e;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all}</style></head><body>
+<h2>🔧 ตรวจสอบ Edge Function (player-auth)</h2>
+<p>หน้านี้แสดง <b>สถานะ HTTP และชื่อ field (key)</b> ของ response เท่านั้น ไม่แสดงค่า/โทเคน/Recovery Code ใช้เทียบกับ CONTRACT ใน js/api.js</p>
+<button id="b1">1) check_db</button>
+<h3>2) ทดลอง login (ใช้บัญชีทดสอบของคุณเอง)</h3>
+<input id="pid" placeholder="Player ID" autocomplete="off"><input id="rc" type="password" placeholder="Recovery Code" autocomplete="off"><button id="b2">login + load</button>
+<pre id="out">พร้อม</pre>
+<script src="js/config.js"></script>
+<script>
+const C=window.PH_CONFIG,out=document.getElementById('out');
+const shape=(o,d=0)=>o&&typeof o==='object'?(Array.isArray(o)?'[array len '+o.length+']':'{'+Object.keys(o).map(k=>k+(d<2&&o[k]&&typeof o[k]==='object'?': '+shape(o[k],d+1):'')).join(', ')+'}'):typeof o;
+async function call(b){const h={'Content-Type':'application/json'};if(C.ANON_KEY){h.apikey=C.ANON_KEY;h.Authorization='Bearer '+C.ANON_KEY}
+  try{const r=await fetch(C.FUNCTION_URL,{method:'POST',headers:h,body:JSON.stringify(b)});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,shape:shape(j),raw:j}}catch(e){return{status:'network error',shape:String(e.message||e)}}}
+const log=t=>out.textContent+='\n'+t;
+document.getElementById('b1').onclick=async()=>{out.textContent='check_db ...';const r=await call({action:'check_db'});log('HTTP '+r.status+' | keys: '+r.shape)};
+document.getElementById('b2').onclick=async()=>{out.textContent='login ...';const r=await call({action:'login',player_id:pid.value.trim(),recovery_code:rc.value.trim()});log('login HTTP '+r.status+' | keys: '+r.shape);
+  const t=r.raw&&(r.raw.session_token||r.raw.sessionToken||r.raw.token||(r.raw.data&&(r.raw.data.session_token||r.raw.data.sessionToken||r.raw.data.token)));
+  if(!t){log('ไม่พบ token ใน response (ชื่อ field ไม่ตรง CONTRACT.res.token?)');return}
+  const l=await call({action:'load',token:t,session_token:t});log('load HTTP '+l.status+' | keys: '+l.shape);rc.value=''}
+</script></body></html>
