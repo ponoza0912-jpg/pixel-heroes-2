@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // เซฟของผู้เล่น: players/{uid}/saves/main — เข้าถึงได้เฉพาะเจ้าของ UID นั้นเท่านั้น
+    match /players/{uid}/saves/{saveId} {
+      allow read: if request.auth != null
+                  && request.auth.uid == uid
+                  && saveId == 'main';
+
+      allow create, update: if request.auth != null
+                  && request.auth.uid == uid
+                  && saveId == 'main'
+                  && request.resource.data.keys().hasOnly(['saveData', 'updatedAt'])
+                  && request.resource.data.saveData is map
+                  && request.resource.data.saveData.keys().hasAll(['gems', 'wave', 'own', 'team'])
+                  && request.resource.data.saveData.gems is number
+                  && request.resource.data.saveData.own is map
+                  && request.resource.data.saveData.team is list
+                  && request.resource.data.saveData.team.size() <= 4
+                  && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // ทุกอย่างอื่นปิดทั้งหมด
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

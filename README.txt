@@ -1,5 +1,5 @@
-วิธีเอาขึ้น GitHub Pages
-1. สร้าง repository ใหม่บน github.com (Public)
-2. กด Add file > Upload files แล้วลากไฟล์ index.html ขึ้นไป กด Commit
-3. ไปที่ Settings > Pages > Source เลือก Deploy from a branch > main / (root) > Save
-4. รอ 1-2 นาที ลิงก์จะเป็น https://ชื่อผู้ใช้.github.io/ชื่อrepo/
+ชุดทดสอบอัตโนมัติ (Playwright for Python + Chromium)
+- ใช้ SDK จำลองใน tests/mock_sdk/ แทน Firebase จริง (ดักคำขอไปที่ www.gstatic.com/firebasejs/10.14.1/*.js)
+  จึงทดสอบตรรกะของเกม/ตัวเชื่อม Firebase ได้ แต่ "ไม่ใช่" การทดสอบกับ Firebase จริง
+- วิธีรัน: python3 -m http.server 8123 (ในโฟลเดอร์โปรเจกต์) แล้วรัน python3 test_ui_auth.py ฯลฯ
+- พาธบางส่วนในสคริปต์ชี้ไปโฟลเดอร์ทำงานของผู้พัฒนา (/home/claude/ph3) ให้แก้ให้ตรงเครื่องคุณก่อนรัน
