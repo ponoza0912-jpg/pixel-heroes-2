@@ -35,7 +35,7 @@ function charFrame(c,state,t){const n=c.frames[state]||1,f=Math.floor(t*(c.fps[s
 /* วาดตัวละคร: (x,y) = จุดเท้า (pivot 128,240), scale = ขนาดเทียบช่อง 256px, flip = หันซ้าย */
 function drawChar(ctx,c,state,t,x,y,scale,flip,tint,frame){
   const m=MF.chars[c.key],a=atlasOf(c,tint);if(!m||!a)return false;
-  const row=m.rows[state]?m.rows[state].row:0,f=frame!=null?frame:charFrame(c,state,t),C=m.cell;
+  const row=m.rows[state]?m.rows[state].row:0,f=frame!=null?frame:charFrame(c,state,t),C=m.cell;scale*=m.norm||1;  // norm = ปรับขนาดให้ทุกตัวดูใหญ่เท่ากัน
   ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
   ctx.drawImage(a,f*C,row*C,C,C,-m.pivot[0]*scale,-m.pivot[1]*scale,C*scale,C*scale);ctx.restore();return true}
 /* ความสูงตัวละครจริงในช่อง (ใช้วางแถบเลือด) ≈ 208px */

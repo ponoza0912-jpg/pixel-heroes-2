@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Press+Start+2P&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/title.css?v=6.8">
-<link rel="stylesheet" href="css/ui.css?v=6.8">
+<link rel="stylesheet" href="css/title.css?v=7.6">
+<link rel="stylesheet" href="css/ui.css?v=7.6">
 <script>window.PHFB=new Promise(function(res,rej){window.__fbRes=res;window.__fbRej=rej});window.PHFB.catch(function(){});</script>
 </head>
 <body class="title-mode">
@@ -23,7 +23,7 @@
 
   <!-- TITLE -->
   <section id="scTitle" class="scr on">
-    <small class="ver">เวอร์ชัน 6.8</small>
+    <small class="ver">เวอร์ชัน 7.6</small>
     <div id="acctChip" class="chip hidden"></div>
     <div class="tr"><button id="soundBtn" class="rbtn snd" type="button" aria-label="เปิดหรือปิดเสียง"><span id="soundIcon">🔇</span><span id="soundText">เสียง: ปิด</span></button><button id="settingsBtn" class="rbtn gear" type="button" aria-label="ตั้งค่า"></button></div>
     <div class="logo"><h1><span>PIXEL</span><span>HEROES</span></h1></div>
@@ -55,7 +55,7 @@
     <div class="bw"><img src="assets2/ui/hex_swords_blue.png" alt=""><div><b id="bWave">WAVE 1</b><small id="bBoss" class="hidden">BOSS WAVE!</small></div></div>
     <div class="btr"><button id="sp" class="rbtn ff" type="button" aria-label="ความเร็ว"></button><span class="spd" id="spdTx">x1</span><button id="pa" class="rbtn pause" type="button" aria-label="หยุด"></button><button id="bExit" class="rbtn xbtn" type="button" aria-label="ออก"></button></div>
     <div id="team"></div>
-    <div class="auto">AUTO</div>
+    <button id="autoBtn" class="auto" type="button" aria-pressed="true" aria-label="ออโต้: แพ้แล้วเริ่มสู้ใหม่เอง"><b>AUTO</b><small>AUTO ON</small></button>
   </section>
 
   <!-- TEAM -->
@@ -65,7 +65,7 @@
       <div class="ptitle tt">จัดทีม</div>
       <button class="tab tab1" id="tTab1" type="button">ทีม 1</button><button class="tab tab2" id="tTab2" type="button">ทีม 2</button><button class="tab tab3" id="tTab3" type="button">ทีม 3</button>
       <button class="sl sl1" id="tSlot0" type="button"></button><button class="sl sl2" id="tSlot1" type="button"></button><button class="sl sl3" id="tSlot2" type="button"></button><button class="sl sl4" id="tSlot3" type="button"></button>
-      <p class="rowhint"><b class="f">แถวหน้า</b> ยืนใกล้ศัตรู ศัตรูส่วนใหญ่จะโจมตีก่อน — เหมาะกับแทงค์ · <b class="b">แถวหลัง</b> ปลอดภัยกว่า — เหมาะกับนักเวท นักยิง และซัพพอร์ต (แต่นักรบและนักยิงฝั่งศัตรูชอบเล็งตัวท้ายสุด)</p>
+      <p class="rowhint"><b class="f">แถวหน้า</b> ยืนใกล้ศัตรู ศัตรูทุกตัวจะโจมตีก่อน — เหมาะกับแทงค์ · <b class="b">แถวหลัง</b> ปลอดภัยกว่า — ศัตรูจะตีหลังจากแถวหน้าตายหมดแล้ว — เหมาะกับนักเวท นักยิง และซัพพอร์ต</p>
       <button class="lbtn purple swap" id="tSwap" type="button" aria-label="สลับตำแหน่ง">⇄ สลับตำแหน่ง</button>
       <button class="lbtn gold ok" id="tOk" type="button" aria-label="ยืนยันจัดทีม">✔ ยืนยันทีม</button>
     </div>
@@ -194,16 +194,16 @@
 
 </div>
 
-<script src="assets1/manifest.js?v=6.8"></script>
-<script src="js/chars.js?v=6.8"></script>
-<script src="js/audio.js?v=6.8"></script>
-<script src="js/sprites.js?v=6.8"></script>
-<script src="js/debug.js?v=6.8"></script>
+<script src="assets1/manifest.js?v=7.6"></script>
+<script src="js/chars.js?v=7.6"></script>
+<script src="js/audio.js?v=7.6"></script>
+<script src="js/sprites.js?v=7.6"></script>
+<script src="js/debug.js?v=7.6"></script>
 <script type="module" src="js/firebase-adapter.js"></script>
-<script src="js/title.js?v=6.8"></script>
-<script src="js/cloudsave.js?v=6.8"></script>
-<script src="js/auth.js?v=6.8"></script>
-<script src="js/flow.js?v=6.8"></script>
+<script src="js/title.js?v=7.6"></script>
+<script src="js/cloudsave.js?v=7.6"></script>
+<script src="js/auth.js?v=7.6"></script>
+<script src="js/flow.js?v=7.6"></script>
 <script>Title.init();Title.show();Auth.boot();</script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 /* ===== Cloud Save Manager (Cloud Firestore: players/{uid}/saves/main) =====
    เอกสาร = { saveData: {...ข้อมูลเกม}, updatedAt: serverTimestamp() }
    - เกมยังบันทึกลง localStorage แยกตามผู้เล่น (phero4_u_<uid>) เป็นสำเนาใช้งาน/ออฟไลน์ ส่วนคลาวด์เป็นชั้นซิงค์
-   - เขียนด้วย transaction แบบ compare-and-swap: ถ้าคลาวด์ถูกอุปกรณ์อื่นเปลี่ยนไปแล้ว จะไม่เขียนทับ แต่ถามผู้เล่น
+   - เขียนด้วย transaction แบบ compare-and-swap: ถ้าคลาวด์ถูกอุปกรณ์อื่นเปลี่ยนไปแล้ว จะไม่เขียนทับเงียบ ๆ
+     แต่เลือกชุดที่ "ความคืบหน้ามากกว่า" ให้อัตโนมัติ (ไม่ถามผู้เล่น) และสำรองอีกชุดไว้ในเครื่องเสมอ
    - โหลดคลาวด์ไม่สำเร็จ = ไม่เขียนอะไรเลย (ไม่สร้างเซฟเริ่มต้นทับ) · ไม่ส่งข้อมูลว่างทับเซฟที่มีความคืบหน้า */
 (function(){
 'use strict';
@@ -9,7 +10,9 @@ const T={DEBOUNCE:2000,MAXWAIT:8000,VERIFY_RETRY:30000,BACKOFF:[2000,5000,15000,
 const CS={uid:null,active:false,verified:false,verifying:false,pending:false,inflight:false,again:false,lastHash:null,fails:0,timer:null,retry:null,vtimer:null,firstAt:0,blocked:null,status:'idle',listening:false,cloudHad:false,notes:[]};
 const FB=()=>window.__FB;
 const prog=d=>!!(d&&d.own&&Object.keys(d.own).length);
-const H=d=>fnv(canon(d));
+/* แฮชของ "เซฟหลัง normalize" — เทียบเซฟในเครื่องกับคลาวด์ด้วยรูปแบบเดียวกันเสมอ
+   (เดิมเทียบแบบดิบ: เช่น เศษเหลือ 0 หลังอัพดาว ในเครื่องยังมี key แต่ฝั่งคลาวด์ถูกตัดทิ้ง → ขึ้นว่าเซฟไม่ตรงกันทั้งที่เล่นเครื่องเดียว) */
+const H=d=>{const n=d&&typeof d==='object'?normalize(d,false):null;return fnv(canon(n&&n.data?n.data:d))};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const mk=()=>'phero5_cm_'+CS.uid;
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -29,12 +32,15 @@ function setStatus(k,detail){
   const e=document.getElementById('cloudst');if(e){e.className='asv '+m[1];e.textContent=m[0]}
   const s=document.getElementById('setCloud');if(s)s.textContent=m[0].replace(/^[^\s]+\s/,'')}
 const box=(label,d)=>'<div style="margin:6px 0;padding:8px;border:2px solid #6a5acd;border-radius:8px;font-size:12px;line-height:1.7"><b>'+label+'</b><br>'+sum(d)+'</div>';
+/* ความคืบหน้า (เทียบทีละข้อ): ด่านสูงสุด → จำนวนตัวละคร → ดาวรวม → เลเวลรวม → XP รวม → เศษรวม → เพชร */
+const sumv=o=>Object.values(o||{}).reduce((a,v)=>a+(+v||0),0);
+const score=d=>[d.best||0,Object.keys(d.own||{}).length,sumv(d.own),sumv(d.lv),sumv(d.xp),sumv(d.shards),d.gems||0];
+function better(a,b){const x=score(a),y=score(b);for(let i=0;i<x.length;i++){if(x[i]!==y[i])return x[i]>y[i]}return false}
+/* เซฟในเครื่องกับคลาวด์ไม่ตรงกัน (เล่นพร้อมกันหลายเครื่อง/หลายแท็บ): เลือกชุดที่คืบหน้ามากกว่าอัตโนมัติ ไม่ขึ้นกล่องถาม */
 async function conflict(localD,cloudD){
-  const canLocal=prog(localD);
-  const v=await PHDialog.choose({title:'ข้อมูลเซฟไม่ตรงกัน',html:'<p>พบเซฟบนคลาวด์ที่ต่างจากข้อมูลในเครื่อง เลือกว่าจะใช้ชุดไหน อีกชุดจะถูกสำรองไว้ในเครื่อง (กู้คืนได้จากเมนู สำรอง/ย้ายข้อมูล)</p>'+box('☁️ บนคลาวด์',cloudD)+box('📱 ในเครื่องนี้',localD),
-    buttons:[{v:'cloud',label:'ใช้ข้อมูลบนคลาวด์'}].concat(canLocal?[{v:'local',label:'ใช้ข้อมูลในเครื่อง (เขียนทับคลาวด์)'}]:[])});
-  if(v==='local'){backupExtra(cloudD,'สำเนาคลาวด์ก่อนถูกเขียนทับ');return 'local'}
-  if(canLocal)backupExtra(localD,'เซฟในเครื่องก่อนใช้ข้อมูลคลาวด์');setWorking(cloudD);return 'cloud'}
+  if(prog(localD)&&better(localD,cloudD)){backupExtra(cloudD,'สำเนาคลาวด์ก่อนถูกเขียนทับ (ซิงค์อัตโนมัติ)');return 'local'}
+  if(prog(localD))backupExtra(localD,'เซฟในเครื่องก่อนใช้ข้อมูลคลาวด์ (ซิงค์อัตโนมัติ)');setWorking(cloudD);
+  if(window.toast&&prog(localD))window.toast('☁️ ซิงค์เซฟล่าสุดจากอุปกรณ์อื่นแล้ว');return 'cloud'}
 async function askAdopt(d){
   const v=await PHDialog.choose({title:'พบเซฟเดิมในเครื่องนี้',html:'<p>บัญชีนี้ยังไม่มีเซฟบนคลาวด์ ต้องการนำเซฟเดิมที่เล่นไว้ในเครื่องนี้ขึ้นบัญชีหรือไม่? (เซฟเดิมในเครื่องจะไม่ถูกลบ)</p>'+box('📱 เซฟเดิมในเครื่อง',d),
     buttons:[{v:true,label:'นำเซฟเดิมขึ้นบัญชีนี้ (แนะนำ)'},{v:false,label:'เริ่มบัญชีใหม่ (ไม่ใช้เซฟเดิม)'}]});

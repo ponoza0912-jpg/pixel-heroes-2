@@ -26,11 +26,11 @@ function card(c,o){o=o||{};const d=document.createElement('div');d.className='cc
   return d}
 /* ---------- สลับหน้า ---------- */
 const MAP={title:'scTitle',menu:'scMenu',battle:'scBattle',team:'scTeam',bag:'scBag',gacha:'scGacha'};
-function go(name){{const bi=$('bgImg');if(bi){const want=name==='battle'&&uiSrc('battle_bg')?uiSrc('battle_bg'):'assets1/bg.webp';if(bi.getAttribute('src')!==want)bi.setAttribute('src',want);$('stage').classList.toggle('bbg',name==='battle')}}if(window.Snd)Snd.bgm(name==='battle'?'battle':name==='gacha'?'gacha':name==='title'?'title':'menu');
+function go(name){{const bi=$('bgImg');if(bi){const want=name==='battle'&&uiSrc('battle_bg')?uiSrc('battle_bg'):(name==='menu'||name==='team'||name==='bag')&&uiSrc('menu_bg')?uiSrc('menu_bg'):'assets1/bg.webp';if(bi.getAttribute('src')!==want)bi.setAttribute('src',want);$('stage').classList.toggle('bbg',name==='battle')}}if(window.Snd)Snd.bgm(name==='battle'?'battle':name==='gacha'?'gacha':name==='title'?'title':'menu');
   screen=name;ensureTeams();
   document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===MAP[name]));
   $('stage').dataset.scr=name;$('cv').style.display=name==='battle'?'block':'none';
-  ['mDetail','mResult','mIndex','mProfile'].forEach(i=>$(i).classList.remove('on'));if(name!=='menu'&&!$('mNick').dataset.first)$('mNick').classList.remove('on');$('picker').classList.add('hidden');
+  ['mDetail','mResult','mIndex','mProfile'].forEach(i=>$(i).classList.remove('on'));{const md=$('mDefeat');if(md&&name!=='battle'){md.classList.remove('on');md._arm=null}}if(name!=='menu'&&!$('mNick').dataset.first)$('mNick').classList.remove('on');$('picker').classList.add('hidden');
   if(name==='menu'){const ids=S.team.filter(x=>x!=null);Title.setLineup(ids);Title.setMode('menu');buildMenu()}
   else if(name==='title'){Title.setMode('title')}else Title.setMode('off');
   if(name!=='gacha'&&window.Gacha)Gacha.stop();
@@ -89,10 +89,11 @@ function hudUI(){if(!inited)return;const gm=(S.gems||0).toLocaleString('en-US');
 function enterBattle(){pause=false;spd=1;$('spdTx').textContent='x1';$('pa').classList.remove('pulse');startWave()}
 window.draw_team=function(){const t=$('team');if(!t)return;t.innerHTML='';
   U.filter(u=>u.side==0).sort((a,b)=>a.slot-b.slot).forEach(u=>{const c=u.d,d=document.createElement('div');d.className='bc r-'+c.r;
-    d.innerHTML='<i class="rb"></i><img alt=""><div class="bi"><b class="hpt"></b><div class="bar"><i></i></div><b class="mpt"></b><div class="bar mp"><i></i></div><em class="st"></em></div>';
+    d.innerHTML='<i class="rb"></i><img alt=""><div class="bi"><b class="hpt"></b><div class="bar"><i></i><u class="shb"></u></div><b class="mpt"></b><div class="bar mp"><i></i></div><em class="st"></em></div>';
     roleIco(d.querySelector('.rb'),c.role);d.querySelector('img').src=portrait(c);d.querySelector('.st').textContent='Lv'+lvOf(u.tid)+' '+'★'.repeat(starsOf(u.tid));
-    u.bar=d.querySelector('.bar i');u.ht=d.querySelector('.hpt');u.sgb=d.querySelector('.bar.mp i');u.sgt=d.querySelector('.mpt');u.card=d;t.appendChild(d)})};
-function updCards(){U.forEach(u=>{if(u.side==0&&u.bar){u.bar.style.width=(100*Math.max(0,u.hp/u.mh))+'%';u.ht.textContent='HP '+Math.ceil(u.hp);const k=u.sg||0;u.sgb.style.width=(100*k/8)+'%';u.sgb.classList.toggle('full',k>=8);u.sgt.textContent=k>=8?'SKILL!':'MP '+k+'/8';u.card.classList.toggle('dead',u.hp<=0)}})}
+    u.bar=d.querySelector('.bar i');u.shb=d.querySelector('.shb');u.ht=d.querySelector('.hpt');u.sgb=d.querySelector('.bar.mp i');u.sgt=d.querySelector('.mpt');u.card=d;t.appendChild(d)})};
+function updCards(){U.forEach(u=>{if(u.side==0&&u.bar){const tot=Math.max(u.mh,u.hp+(u.shield||0));u.bar.style.width=(100*Math.max(0,u.hp/tot))+'%';
+  if(u.shb){u.shb.style.left=(100*Math.max(0,u.hp/tot))+'%';u.shb.style.width=(100*(u.shield||0)/tot)+'%'}u.ht.textContent='HP '+Math.ceil(u.hp)+(u.shield>0?' +'+Math.ceil(u.shield):'');const k=u.sg||0;u.sgb.style.width=(100*k/8)+'%';u.sgb.classList.toggle('full',k>=8);u.sgt.textContent=k>=8?'SKILL!':'MP '+k+'/8';u.card.classList.toggle('dead',u.hp<=0)}})}
 let lt=0;
 window.loop=function(ts){const dt=Math.min(.05,(ts-lt)/1000||0);lt=ts;if(screen==='battle'){if(!pause)tick(dt*spd);window.render();updCards()}requestAnimationFrame(window.loop)};
 /* ---------- จัดทีม (3 ทีม × 4 ตัว) ---------- */
@@ -186,10 +187,19 @@ window.showBanner=function(kind){const src=uiSrc('ban_'+kind);if(!src||screen!==
   if(!b){b=document.createElement('div');b.id='bnr';b.innerHTML='<img alt="">';$('stage').appendChild(b)}
   b.className='';void b.offsetWidth;b.querySelector('img').src=src;b.querySelector('img').alt=kind.toUpperCase();b.className='show '+kind;
   clearTimeout(b._t);b._t=setTimeout(()=>{b.className=''},kind==='boss'?1800:1300);if(kind==='boss')window.Snd&&Snd.sfx('sk_dragon_wave')};
+/* ปุ่ม AUTO: เปิด = แพ้แล้วเริ่มสู้ใหม่เองหลังนับถอยหลัง 3 วิ · ปิด = รอผู้เล่นกด "สู้ต่อ" (จำค่าไว้ในเครื่อง) */
+let AUTO=true;try{AUTO=localStorage.getItem('ph_auto')!=='0'}catch(e){}
+function paintAuto(){const b=$('autoBtn');if(!b)return;b.classList.toggle('off',!AUTO);b.setAttribute('aria-pressed',AUTO?'true':'false');b.querySelector('small').textContent=AUTO?'AUTO ON':'AUTO OFF'}
+function toggleAuto(){AUTO=!AUTO;try{localStorage.setItem('ph_auto',AUTO?'1':'0')}catch(e){}paintAuto();window.Snd&&Snd.sfx('click');
+  toast(AUTO?'ออโต้: เปิด — แพ้แล้วจะเริ่มสู้ใหม่ให้เอง':'ออโต้: ปิด — แพ้แล้วจะรอให้กด "สู้ต่อ"');const m=$('mDefeat');if(m&&m.classList.contains('on')&&m._arm)m._arm()}
+window.isAuto=()=>AUTO;
 window.showDefeat=function(reached,best,next){{const b=$('bnr');if(b){clearTimeout(b._t);b.className=''}}let m=$('mDefeat');if(!m){m=document.createElement('div');m.id='mDefeat';m.className='mdl';$('stage').appendChild(m)}
   m.innerHTML='<div class="res" style="max-width:86cqw">'+(uiSrc('ban_defeat')?'<img class="dfBan" alt="DEFEAT" src="'+uiSrc('ban_defeat')+'">':'')+'<h3>💀 พ่ายแพ้</h3><p style="margin:0;text-align:center;font-size:max(13px,4cqw);line-height:1.7">ไปได้ถึง <b style="color:#ffd84a">เวฟ '+reached+'</b><br>สถิติสูงสุด: เวฟ '+best+'<br><small style="color:#cdbbff">กลับไปเริ่มเวฟ 1 ใหม่ · สุ่มตัวละครมาเสริมทีมได้</small></p><button class="lbtn gold" type="button">สู้ต่อ</button></div>';
-  let done=false;const go2=()=>{if(done)return;done=true;m.classList.remove('on');next&&next()};
-  m.querySelector('button').onclick=go2;m.classList.add('on');setTimeout(()=>{if(screen!=='battle')go2()},100);setTimeout(go2,6000)};
+  let done=false,tm=0,iv=0;const btn=m.querySelector('button');
+  const go2=()=>{if(done)return;done=true;clearInterval(iv);m.classList.remove('on');m._arm=null;next&&next()};
+  const arm=()=>{clearInterval(iv);if(!AUTO){btn.textContent='สู้ต่อ';return}let n=3;btn.textContent='สู้ต่อ (ออโต้ '+n+')';
+    iv=setInterval(()=>{if(done){clearInterval(iv);return}if(pause)return;n--;if(n<=0)go2();else btn.textContent='สู้ต่อ (ออโต้ '+n+')'},1000)};
+  m._arm=arm;btn.onclick=go2;m.classList.add('on');arm();setTimeout(()=>{if(screen!=='battle')go2()},100)};
 window.refreshGame=function(){hudUI();if(inited)go(screen==='battle'||screen==='title'?'menu':screen);if(typeof warnBar==='function')warnBar()};
 /* ---------- ผูกปุ่ม (ครั้งเดียว) ---------- */
 function bind(){if(bound)return;bound=true;
@@ -197,7 +207,7 @@ function bind(){if(bound)return;bound=true;
   document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go('menu')));
   $('sp').onclick=()=>{spd=spd==1?2:spd==2?4:1;$('spdTx').textContent='x'+spd};
   $('pa').onclick=()=>{pause=!pause;$('pa').classList.toggle('pulse',pause)};
-  $('bExit').onclick=()=>go('menu');
+  $('bExit').onclick=()=>go('menu');$('autoBtn').onclick=toggleAuto;paintAuto();
   for(let i=1;i<=3;i++)$('tTab'+i).onclick=()=>{TF.tab=i;TF.ss=-1;renderTeam()};
   for(let i=0;i<4;i++)$('tSlot'+i).onclick=()=>slotTap(i);
   $('tSwap').onclick=()=>{TF.swap=!TF.swap;TF.ss=-1;renderTeam();if(TF.swap)toast('โหมดสลับตำแหน่ง: แตะ 2 ช่องเพื่อสลับกัน')};

@@ -155,7 +155,7 @@ let BF=[],PT=[],DQ=[],SH=0,FL=0,U=[],FX=[],TX=[],spd=1,pause=false,T=0,lock=0;
    PX/PY = ตารางตำแหน่งฝั่งเรา (ช่อง 0,1 = แถวหน้า, 2,3 = แถวหลัง) ศัตรูใช้ภาพสะท้อน x = CW - PX */
 let PX=[178,192,72,86],PY=[0,0,0,0],UK=1;
 function bpos(){const H=CH_;UK=Math.min(H*.165,CW*.31)/BODY_H;PY=[.615,.77,.575,.73].map(k=>Math.round(H*k))}
-function place(u){const k=UK*(u.boss?1.6:1)*(u.elite?1.2:1);u.k=k;u.h=BODY_H*k;
+function place(u){const k=UK*(u.boss?1.6:1)*(u.elite?1.2:1);u.k=k;u.h=BODY_H*k*((MF.chars[u.d.key]||{}).norm||1);
   if(u.side==0){u.x=PX[u.slot];u.y=PY[u.slot]}else{u.x=CW-PX[u.slot]+(u.boss?-12:0);u.y=PY[u.slot]}}
 function relayout(){bpos();U.forEach(place)}
 function mkUnit(c,side,o){return Object.assign({d:c,side,cd:Math.random(),n:0,fade:1,ox:0,kb:0,st:'idle',stT:0,sg:0,fl:0,taunt:0,dome:0,ph:Math.random()*6},o)}
@@ -179,17 +179,25 @@ const mid=u=>u.y-u.h*.5;
 function setSt(u,s){u.st=s;u.stT=0}
 function knock(t,u,px){t.kb=(t.side?1:-1)*px}
 /* ความเสียหาย: ถ้าเป้าหมายกำลังใช้ปราการเหล็ก (taunt) ลดความเสียหาย 50% และแสดงประกายโล่ */
+function kill(t){t.hp=0;setSt(t,'dead');t.taunt=0;t.shield=0;if(t.side){const r=t.boss?30:2;S.gems+=r;hud();save()}}
+/* ดาเมจ: ยั่วยุ (ลด cut) → ป้องกันทีม (guard) → โล่ (shield) รับก่อน แล้วค่อยเข้าเลือด → สะท้อน (reflect ขณะยั่วยุ) */
 function hit(u,t,m){if(!t||t.hp<=0)return;let d=Math.max(1,Math.round(u.atk*m*(u.buf>0?1+(u.bufA||0):1)*(.9+Math.random()*.2)));
 if(t.taunt>0){d=Math.max(1,Math.round(d*(1-(t.cut||.5))));BF.push({k:'fx',key:'guard_spark',x:t.x,y:mid(t),t:.3,T:.3,s:t.k*.9})}
-t.hp-=d;t.fl=.15;knock(t,u,8);window.Snd&&Snd.sfx(t.taunt>0?'spark':'hit');say(t.x,t.y-t.h-18,d,t.side?'#fff':'#f66');
-if(t.hp<=0){t.hp=0;setSt(t,'dead');t.taunt=0;if(t.side){const r=t.boss?30:2;S.gems+=r;hud();save()}}}
+if(t.guard>0)d=Math.max(1,Math.round(d*(1-(t.guardA||0))));
+const raw=d;let sh=0;if(t.shield>0){sh=Math.min(t.shield,d);t.shield-=sh;d-=sh;if(t.shield<=0)t.shield=0}
+t.hp-=d;t.fl=.15;knock(t,u,8);window.Snd&&Snd.sfx(t.taunt>0||sh?'spark':'hit');say(t.x,t.y-t.h-18,d>0?d:sh,d>0?(t.side?'#fff':'#f66'):'#dfe8ff');
+if(t.hp<=0)kill(t);
+if(t.reflect>0&&t.taunt>0&&u!==t&&u.hp>0){const r=Math.max(1,Math.round(raw*t.reflect));u.hp-=r;u.fl=.15;say(u.x,u.y-u.h-30,r,'#ffd45a');
+  BF.push({k:'fx',key:'shiro_burst',x:u.x,y:u.y+4,t:.4,T:.4,s:u.k*.45});if(u.hp<=0)kill(u)}}
 function heal(u,f,m){if(!f||f.hp<=0)return;const v=Math.round(u.atk*m);f.hp=Math.min(f.mh,f.hp+v);window.Snd&&Snd.sfx('heal');say(f.x,f.y-f.h-18,'+'+v,'#5f6')}
 function sparks(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=120*(.3+Math.random());PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,t:.6+Math.random()*.4,col,s:3+Math.floor(Math.random()*3)})}}
 function ring(x,y,col,d=0){after(d,()=>{BF.push({k:'ring',x,y,t:.4,T:.4,col});sparks(x,y,col,14)})}
 const alive=s=>U.filter(x=>x.side==s&&x.hp>0);
 /* เป้าหมาย: ถ้าฝั่งตรงข้ามมีผู้ยั่วยุ (taunt) → ตีตัวนั้นเสมอ (สกิลเป้าเดี่ยว/โจมตีปกติ) */
 const taunter=foes=>foes.find(f=>f.taunt>0);
-function pick(u,foes){const tt=taunter(foes);if(tt)return tt;return (u.d.role=='w'||u.d.role=='a')?foes[foes.length-1]:foes[0]}
+/* เลือกเป้า: ตัวที่ยั่วยุอยู่ก่อน → ไม่งั้นตีแถวหน้า (ช่อง 0–1) ให้ตายหมดก่อน แล้วค่อยตีแถวหลัง (ช่อง 2–3) — ทุกอาชีพเหมือนกัน */
+function pick(u,foes){const tt=taunter(foes);if(tt)return tt;const fr=foes.filter(f=>(f.slot||0)<2),pool=fr.length?fr:foes;
+  return pool.reduce((a,f)=>(f.slot||0)<(a.slot||0)?f:a,pool[0])}
 function lowestAllies(fr,n){return fr.filter(f=>f.hp>0).sort((a,b)=>(a.hp/a.mh)-(b.hp/b.mh)||a.hp-b.hp).slice(0,n)}
 const trig=(u,fr)=>(fr-1)/u.d.fps.skill;      // เวลาถึงเฟรมทริกเกอร์ (เฟรมที่ fr นับจาก 1)
 /* ---------- สกิล ---------- */
@@ -227,8 +235,27 @@ else if(sk.id==='dragon_wave'){after(trig(u,sk.trig),()=>{const fs=alive(1-u.sid
 else if(sk.id==='star_fall'){after(trig(u,sk.trig),()=>{alive(u.side).forEach(f=>{f.buf=sk.dur||5;f.bufA=sk.buff||.2});
   alive(1-u.side).forEach((f,i)=>{const T2=.45;after(i*.1,()=>{BF.push({k:'mfx',key:'tsuku_star',x0:f.x+130,y0:f.y-340,x1:f.x+10,y1:mid(f),t:T2,T:T2,s:f.k*1.1,rot:0});
     after(T2,()=>{if(f.hp<=0)return;BF.push({k:'fx',key:'tsuku_burst',x:f.x,y:mid(f),t:.6,T:.6,s:f.k*.9});hit(u,f,sk.mult*P);sparks(f.x,mid(f),'#fd8',10);SH=.35})})})})}
+else if(sk.id==='stone_aegis'){after(trig(u,sk.trig),()=>{if(u.hp<=0)return;const fresh=!(u.taunt>0);u.taunt=sk.dur||4;u.cut=.35;u.domeKey='iwao_dome';if(fresh)u.dome=0;
+  const amt=Math.round(u.mh*(sk.shield||.12)*P);alive(u.side).forEach(f=>{f.shield=Math.max(f.shield||0,amt);f.shT=6;BF.push({k:'fx',key:'iwao_rock',x:f.x,y:f.y+4,t:.5,T:.5,s:f.k*.55});say(f.x,f.y-f.h-30,'+'+amt,'#e9f0ff')});SH=.3})}
+else if(sk.id==='lion_bulwark'){after(trig(u,sk.trig),()=>{if(u.hp<=0)return;const fresh=!(u.taunt>0);u.taunt=sk.dur||4;u.cut=sk.dmgCut||.4;u.reflect=sk.reflect||.4;u.domeKey='shiro_barrier';if(fresh)u.dome=0;
+  BF.push({k:'fx',key:'shiro_burst',x:u.x,y:u.y+4,t:.55,T:.55,s:u.k*1.05,under:true});SH=.3})}
+else if(sk.id==='sacred_dance'){after(trig(u,sk.trig),()=>{alive(u.side).forEach(f=>{BF.push({k:'fx',key:'amane_circle',x:f.x,y:f.y+4,t:.8,T:.8,s:f.k*.9,under:true});
+  heal(u,f,sk.mult*P);f.guard=sk.dur||4;f.guardA=sk.guard||.25});SH=.2})}
+else if(sk.id==='thunder_shot'){after(trig(u,sk.trig),()=>{const fs=alive(1-u.side);if(!fs.length)return;const t=pick(u,fs),T2=.3;
+  const line=[t,...fs.filter(f=>f!==t).sort((a,b)=>Math.abs(mid(a)-mid(t))-Math.abs(mid(b)-mid(t)))].slice(0,sk.targets||2);
+  const far=line.reduce((a,f)=>Math.abs(f.x-u.x)>Math.abs(a.x-u.x)?f:a,line[0]);shoot('raika_bullet',u,{x:far.x+(u.side?-60:60),y:far.y,h:far.h},T2+.1,.8);
+  line.forEach(f=>{const p=Math.abs(f.x-u.x)/Math.max(1,Math.abs(far.x-u.x));after(T2*p,()=>{if(f.hp<=0)return;hit(u,f,sk.mult*P);BF.push({k:'fx',key:'raika_blast',x:f.x,y:mid(f),t:.5,T:.5,s:f.k*.7});sparks(f.x,mid(f),'#8cf',8)})});SH=.3})}
 else if(sk.id==='iron_bulwark'){after(trig(u,sk.trig),()=>{if(u.hp<=0)return;const fresh=!(u.taunt>0);u.taunt=sk.dur||4;u.cut=sk.dmgCut||.5;if(fresh)u.dome=0;
   BF.push({k:'fx',key:'guard_shock',x:u.x,y:u.y+4,t:.55,T:.55,s:u.k*1.1,under:true});SH=.3})}}
+/* ไอคอนสถานะเหนือหลอดเลือด + วงเวลาที่เหลือ (เก็บค่าเริ่มต้นไว้ใน u.stMax) */
+const STI={};function stImg(k){const s=uiSrc(k);if(!s)return null;if(!STI[k]){STI[k]=new Image();STI[k].src=s}return STI[k].complete&&STI[k].naturalWidth?STI[k]:null}
+function drawStatus(u,x,y){const L=[];const M=u.stMax||(u.stMax={});
+  const add=(k,on,t)=>{if(!on){M[k]=0;return}if(!(M[k]>=t))M[k]=t;L.push([k,t/(M[k]||t)])};
+  add('st_shield',u.shield>0,u.shT||0);add('st_taunt',u.taunt>0,u.taunt||0);add('st_reflect',u.taunt>0&&u.reflect>0,u.taunt||0);
+  add('st_guard',u.guard>0,u.guard||0);add('st_slow',u.slow>0,u.slow||0);add('st_atk',u.buf>0,u.buf||0);
+  const S2=Math.max(16,Math.round(u.h*.12));L.forEach(([k,f],i)=>{const im=stImg(k),ix=x+i*(S2+2);if(!im)return;
+    g.globalAlpha=f<.25&&Math.sin(T*16)>0?.45:1;g.drawImage(im,ix,y-S2+8,S2,S2);g.globalAlpha=1;
+    g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.arc(ix+S2-2,y-S2+10,3.2,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,f)));g.stroke()})}
 /* ยิงกระสุนเอฟเฟกต์จากตัวผู้ใช้ไปที่เป้าหมาย (หมุนตามทิศ; ลูกไฟของฮิโนกะเป็นภาพเฉียงลง ~0.6 rad) */
 function shoot(key,u,t,T2,sc){const sx=u.x+(u.side?-34:34)*u.k,sy=mid(u),tx=t.x,ty=mid(t);
   BF.push({k:'mfx',key,x0:sx,y0:sy,x1:tx,y1:ty,t:T2,T:T2,s:u.k*sc,rot:Math.atan2(ty-sy,tx-sx)-({hinoka_meteor:.6,tsuku_star:2.36}[key]||0)})}
@@ -236,13 +263,17 @@ function shoot(key,u,t,T2,sc){const sx=u.x+(u.side?-34:34)*u.k,sy=mid(u),tx=t.x,
 function normalAttack(u,t,fr){const id=u.d.key,at=2/u.d.fps.attack; // ตีโดนที่เฟรม 3
 if(id==='healer'){if(u.n%2==0){const f=lowestAllies(fr,1)[0];after(at,()=>{if(f&&f.hp>0){heal(u,f,1.6);ring(f.x,mid(f),'#ffe28a')}})}
   else after(at,()=>{if(t.hp<=0)return;const T2=.28;window.Snd&&Snd.sfx('tal');BF.push({k:'tal',x:u.x+(u.side?-30:30)*u.k,y:mid(u),tx:t.x,ty:mid(t),t:T2,T:T2,s:u.k});after(T2,()=>{hit(u,t,.8);sparks(t.x,mid(t),'#ffd36a',8)})});return}
+if(id==='amane'){if(u.n%2==0){const f=lowestAllies(fr,1)[0];after(at,()=>{if(f&&f.hp>0){heal(u,f,1.4);BF.push({k:'fx',key:'amane_circle',x:f.x,y:f.y+4,t:.5,T:.5,s:f.k*.6,under:true})}})}
+  else after(at,()=>{if(t.hp<=0)return;const T2=.3;window.Snd&&Snd.sfx('tal');shoot('amane_talisman',u,t,T2,.4);after(T2,()=>{hit(u,t,.9);sparks(t.x,mid(t),'#f9c',6)})});return}
+if(id==='iwao'||id==='shiro'){after(at,()=>{if(t.hp<=0)return;window.Snd&&Snd.sfx(id==='iwao'?'bash':'slash');
+  if(id==='iwao')BF.push({k:'fx',key:'iwao_rock',x:t.x,y:t.y+4,t:.4,T:.4,s:t.k*.45});else BF.push({k:'slash',x:t.x,y:mid(t),t:.28,T:.28,col:'#fff6d0',glow:'#fc4',s:t.k,flip:!!u.side});hit(u,t,1)});return}
 if(id==='ryuka'){after(at,()=>{if(t.hp<=0)return;window.Snd&&Snd.sfx('heavy');BF.push({k:'slash',x:t.x,y:mid(t),t:.3,T:.3,col:'#dffff6',glow:'#2dc',s:t.k*1.1,flip:!!u.side});
   BF.push({k:'fx',key:'ryuka_impact',x:t.x,y:t.y+4,t:.4,T:.4,s:t.k*.5});hit(u,t,1)});return}
 const PJ={mizu:['water','mizu_orb',.42,'mizu_splash'],hinoka:['fire','hinoka_meteor',.42,'hinoka_blast'],kaede:['arrow','kaede_arrow',.5,null],
-  yuki:['ice','yuki_frost',.16,'yuki_spike'],tsukuyomi:['star','tsuku_star',.4,'tsuku_burst']}[id];
+  yuki:['ice','yuki_frost',.16,'yuki_spike'],raika:['gun','raika_bullet',.32,'raika_blast'],tsukuyomi:['star','tsuku_star',.4,'tsuku_burst']}[id];
 if(PJ){after(at,()=>{if(t.hp<=0)return;const T2=id==='kaede'?.22:.3;
   window.Snd&&Snd.sfx(PJ[0]);shoot(PJ[1],u,t,T2,PJ[2]);
-  after(T2,()=>{if(t.hp<=0)return;if(PJ[3])BF.push({k:'fx',key:PJ[3],x:t.x,y:PJ[3]==='tsuku_burst'?mid(t):t.y,t:.45,T:.45,s:t.k*(PJ[3]==='tsuku_burst'?.35:.45)});
+  after(T2,()=>{if(t.hp<=0)return;if(PJ[3]){const c=PJ[3]==='tsuku_burst'||PJ[3]==='raika_blast';BF.push({k:'fx',key:PJ[3],x:t.x,y:c?mid(t):t.y,t:.45,T:.45,s:t.k*(c?.35:.45)})}
     else sparks(t.x,mid(t),'#fc6',6);hit(u,t,1)})});return}
 after(at,()=>{if(t.hp<=0)return;
   window.Snd&&Snd.sfx(id==='hero'?'slash':id==='rival'?'katana':'bash');
@@ -256,7 +287,7 @@ u.sg=(u.sg||0)+1;setSt(u,'attack');u.ox=(u.d.role=='h'?6:16);normalAttack(u,pick
 function tick(dt){T+=dt;if(!U.length)return;
 U.forEach(u=>{u.stT+=dt;if(u.hp<=0){u.fade-=dt*1.4;return}
   if((u.st=='attack'&&u.stT>u.d.frames.attack/u.d.fps.attack+.05)||(u.st=='skill'&&u.stT>u.d.frames.skill/u.d.fps.skill+.08))setSt(u,'idle');
-  u.cd+=dt*u.spd*(u.slow>0?1-(u.slowA||0):1);if(u.cd>=1.4){u.cd=0;act(u)}if(u.slow>0)u.slow-=dt;if(u.buf>0)u.buf-=dt;u.ox*=Math.pow(.004,dt);u.kb*=Math.pow(.002,dt);if(u.fl>0)u.fl-=dt;
+  u.cd+=dt*u.spd*(u.slow>0?1-(u.slowA||0):1);if(u.cd>=1.4){u.cd=0;act(u)}if(u.slow>0)u.slow-=dt;if(u.buf>0)u.buf-=dt;if(u.guard>0)u.guard-=dt;if(u.shT>0){u.shT-=dt;if(u.shT<=0)u.shield=0}u.ox*=Math.pow(.004,dt);u.kb*=Math.pow(.002,dt);if(u.fl>0)u.fl-=dt;
   if(u.taunt>0){u.taunt=Math.max(0,u.taunt-dt);u.dome+=dt;if(!u.taunt)u.domeOut=.3}if(u.domeOut>0)u.domeOut-=dt});
 FX.forEach(f=>f.t-=dt);FX=FX.filter(f=>f.t>0);BF.forEach(b=>b.t-=dt);BF=BF.filter(b=>b.t>0);PT.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt});PT=PT.filter(p=>p.t>0);DQ.forEach(q=>q.t-=dt);const dn=DQ.filter(q=>q.t<=0);DQ=DQ.filter(q=>q.t>0);dn.forEach(q=>q.f());SH=Math.max(0,SH-dt);FL=Math.max(0,FL-dt*2);TX.forEach(t=>{t.y-=24*dt;t.a-=dt*1.1});TX=TX.filter(t=>t.a>0);
 if(lock)return;
@@ -309,17 +340,20 @@ BF.forEach(b=>drawBF(b,true));
 U.slice().sort((a,b)=>a.y-b.y).forEach(drawUnit);
 // โดมปราการเหล็ก: เฟรม 1-3 เปิด, วน 4-8 ระหว่างทำงาน, จางออกเมื่อหมดเวลา
 U.forEach(u=>{if(u.fade<=0||u.hp<=0)return;   // บัฟทีม (วงแสงใต้เท้า) / ติดสถานะช้า (เกล็ดหิมะเหนือหัว)
+  if(u.guard>0)drawFx(g,'amane_aura',Math.floor(T*10)%6,u.x,mid(u),u.k*.62,{alpha:Math.min(.75,u.guard*2)});
   if(u.buf>0)drawFx(g,'tsuku_aura',Math.floor(T*10)%7,u.x,u.y+6,u.k*.8,{alpha:Math.min(1,u.buf*2)});
   if(u.slow>0)drawFx(g,'yuki_frost',Math.floor(T*6)%4,u.x,u.y-u.h-10,u.k*.18,{alpha:Math.min(1,u.slow*2)})});
 U.forEach(u=>{if(!(u.taunt>0||u.domeOut>0)||u.fade<=0)return;const intro=u.dome<.3,f=intro?Math.floor(u.dome/.1):3+Math.floor((u.dome-.3)*10)%5;
-  drawFx(g,'guard_dome',u.taunt>0?f:7,u.x,u.y+4,u.k*1.15,{alpha:u.taunt>0?.9:Math.max(0,u.domeOut/.3)})});
+  drawFx(g,u.domeKey||'guard_dome',u.taunt>0?f:7,u.x,u.y+4,u.k*1.15,{alpha:u.taunt>0?.9:Math.max(0,u.domeOut/.3)})});
 FX.forEach(f=>{g.save();g.strokeStyle=f.col;g.lineWidth=f.w||3;if(f.glow){g.shadowColor=f.glow;g.shadowBlur=14}g.globalAlpha=Math.min(1,f.t*6);g.beginPath();g.moveTo(f.a,f.b);g.lineTo(f.c,f.d);g.stroke();g.restore()});
 BF.forEach(b=>drawBF(b,false));
 // แถบเลือด/เกจสกิล + เครื่องหมายศัตรู + ป้ายยั่วยุ
 const taunting=[0,1].map(s=>U.some(u=>u.side==s&&u.taunt>0&&u.hp>0));
 U.forEach(u=>{if(u.hp<=0)return;const bw=Math.round(u.h*(u.boss?.5:.42)),y=Math.round(u.y-u.h-12),x0=Math.round(u.x-bw/2);
-  g.fillStyle='rgba(0,0,0,.7)';g.fillRect(x0-2,y-2,bw+4,13);g.fillStyle=u.side?'#e33':'#3d4';g.fillRect(x0,y,bw*u.hp/u.mh,6);
+  g.fillStyle='rgba(0,0,0,.7)';g.fillRect(x0-2,y-2,bw+4,13);{const tot=Math.max(u.mh,u.hp+(u.shield||0)),hw=bw*u.hp/tot;g.fillStyle=u.side?'#e33':'#3d4';g.fillRect(x0,y,hw,6);
+   if(u.shield>0){g.fillStyle='#f4f6ff';g.fillRect(x0+hw,y,bw*u.shield/tot,6);g.fillStyle='rgba(150,170,255,.9)';g.fillRect(x0+hw,y+5,bw*u.shield/tot,1)}}
   const sg=u.sg||0,sw=bw/8;for(let i=0;i<8;i++){g.fillStyle=i<sg?(sg>=8&&Math.sin(T*14)>0?'#fff':'#fc3'):'#3a2a10';g.fillRect(x0+i*sw,y+7,sw-1,3)}
+  drawStatus(u,x0,y-19);
   if(u.side){g.fillStyle='#ff3b3b';g.beginPath();g.moveTo(u.x-5,y-10);g.lineTo(u.x+5,y-10);g.lineTo(u.x,y-4);g.fill()}
   if(u.boss){g.fillStyle='#ffd24a';g.font='bold 15px "Press Start 2P",monospace';g.textAlign='center';g.fillText('BOSS',u.x,y-14)}
   if(taunting[1-u.side])drawFx(g,'guard_taunt',Math.floor(T*10)%6,u.x+bw/2+12,y-6,.45)});

@@ -414,3 +414,30 @@ button{font-family:inherit}
 #bnr.show img{animation:bnrIn 1.3s ease-out both}#bnr.show.boss img{animation:bnrBoss 1.8s ease-out both}
 @keyframes bnrIn{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(.95)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-4cqw)}}
 @keyframes bnrBoss{0%{opacity:0;transform:scale(2.2)}12%{opacity:1;transform:scale(.9)}18%{transform:scale(1.04) translateX(-1cqw)}22%{transform:scale(1) translateX(1cqw)}26%{transform:translateX(0)}85%{opacity:1}100%{opacity:0}}
+
+/* 6.9 — ปุ่มอัพดาวเล็กลง + ใช้ความสูงจริง (เดิม aspect-ratio ทำให้ Chrome Android ไม่นับความสูง ปุ่มทับข้อความสกิล) */
+#bagPanel .prev .up .upb{width:36cqw;height:11.2cqw;aspect-ratio:auto;flex:none}
+#bagPanel .prev .up .upb span{inset:0 12%;font-size:max(9px,2.5cqw)}
+#bagPanel .prev .up{margin-bottom:.8cqw}
+#bagPanel .prev .sk{position:relative;z-index:0}
+
+/* 7.0 — โล่ (แถบขาวต่อท้ายหลอดเลือดบนการ์ดต่อสู้) */
+.bc .bar{position:relative}
+.bc .bar .shb{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(180deg,#ffffff,#d9e2ff);box-shadow:0 0 .8cqw rgba(255,255,255,.8);text-decoration:none}
+
+/* 7.5 — ปุ่ม AUTO กดเปิด/ปิดได้ */
+button.auto{border:0;padding:0;cursor:pointer;pointer-events:auto;flex-direction:column;line-height:1;font-family:inherit;-webkit-tap-highlight-color:transparent}
+button.auto b{font-size:max(11px,3.3cqw);font-weight:900}
+button.auto small{font-size:max(9px,2.4cqw);font-weight:900;margin-top:.4cqw;color:#bfffcf}
+button.auto.off{filter:grayscale(1) brightness(.75)}button.auto.off small{color:#ffb0b0}
+button.auto:active{transform:scale(.94)}
+
+/* 7.6 — ภาพปุ่ม AUTO เปิด/ปิด (assets3/ui/auto_on|off.png) · ป้าย AUTO ON/OFF ใต้ปุ่ม */
+button.auto{background-image:url(../assets3/ui/auto_on.png);aspect-ratio:1;width:15cqw;overflow:visible}
+button.auto.off{background-image:url(../assets3/ui/auto_off.png);filter:none;animation:none}
+button.auto b,button.auto small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 .3cqw .6cqw #000,0 0 1cqw #000}
+button.auto b{top:100%;margin-top:-1.2cqw;font-size:max(9px,2.6cqw);color:#fff}
+button.auto small{top:100%;margin-top:1.6cqw;font-size:max(9px,2.4cqw)}
+button.auto b{display:none}
+button.auto small{margin-top:-1.4cqw;font-size:max(9px,2.4cqw);color:#bfffcf}
+button.auto.off small{color:#ffb0b0}

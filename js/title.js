@@ -24,12 +24,11 @@ for(let i=0;i<26;i++)sparks.push({x:Math.random()*CW,y:CH_*.6+Math.random()*CH_*
 const COLS=['#4aa8ff','#ffc83a','#93c5fd','#ff9ac0'];
 function drawHeroes(){
   if(typeof drawChar!=='function'||typeof CH==='undefined'||mode==='title')return; // หน้า Title/Login ไม่มีตัวละครยืน
-  const title=mode==='title',ids=(lineup.length?lineup:[0,1,2,3]).filter(id=>CH[id]),n=ids.length,feet=Math.round(CH_*(title?.56:.61)),
-    sc=CH_*(title?.17:.2)/BODY_H,gap=Math.min(122,(CW-40)/Math.max(1,n)),jump=cheer?Math.abs(Math.sin(frame*.3))*10:0;
+  const title=mode==='title',ids=(lineup.length?lineup:[0,1,2,3]).filter(id=>CH[id]),n=ids.length,feet=Math.round(CH_*(title?.56:.705)),
+    sc=CH_*(title?.17:.185)/BODY_H,gap=Math.min(122,(CW-40)/Math.max(1,n)),jump=cheer?Math.abs(Math.sin(frame*.3))*10:0;
   const x0=CW/2-(n-1)*gap/2;ctx.imageSmoothingEnabled=true;
   ids.forEach((id,i)=>{const c=CH[id],H=BODY_H*sc,x=x0+i*gap,b=Math.abs(Math.sin(frame*.07+i*1.3))*2+jump,flip=title&&i>=n/2;
-    ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,feet,H*.26,6,0,0,6.28);ctx.fill();
-    const col=COLS[i%4];ctx.save();ctx.globalAlpha=.18+.08*Math.sin(frame*.1+i);ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,feet-H*.5,H*.38,H*.55,0,0,6.28);ctx.fill();ctx.restore();
+    {const g=ctx.createRadialGradient(x,feet,2,x,feet,H*.3);g.addColorStop(0,'rgba(10,0,30,.55)');g.addColorStop(1,'rgba(10,0,30,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,feet,H*.3,H*.075,0,0,6.28);ctx.fill()}
     drawChar(ctx,c,'idle',frame/60+i*.37,x,feet-b,sc,flip)})}
 function loop(){
   if(mode==='off'||document.hidden){raf=0;return}
