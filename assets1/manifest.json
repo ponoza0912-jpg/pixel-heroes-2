@@ -265,6 +265,30 @@
    ],
    "blend": "source-over",
    "anchorType": "center"
+  },
+  "lvup_pillar": {
+   "src": "assets1/fx/lvup_pillar.png",
+   "frames": 8,
+   "w": 203,
+   "h": 347,
+   "anchor": [
+    102,
+    339
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "lvup_burst": {
+   "src": "assets1/fx/lvup_burst.png",
+   "frames": 6,
+   "w": 273,
+   "h": 306,
+   "anchor": [
+    136,
+    153
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
   }
  },
  "portraits": {
@@ -538,6 +562,111 @@
    "src": "assets2/ui/battle_bg.webp",
    "w": 941,
    "h": 1672
+  },
+  "ic_stat_hp": {
+   "src": "assets2/ui/ic_stat_hp.png",
+   "w": 383,
+   "h": 325
+  },
+  "ic_stat_atk": {
+   "src": "assets2/ui/ic_stat_atk.png",
+   "w": 394,
+   "h": 376
+  },
+  "ic_stat_spd": {
+   "src": "assets2/ui/ic_stat_spd.png",
+   "w": 409,
+   "h": 359
+  },
+  "ic_stat_star": {
+   "src": "assets2/ui/ic_stat_star.png",
+   "w": 362,
+   "h": 351
+  },
+  "ic_stat_exp": {
+   "src": "assets2/ui/ic_stat_exp.png",
+   "w": 370,
+   "h": 384
+  },
+  "ic_stat_skill": {
+   "src": "assets2/ui/ic_stat_skill.png",
+   "w": 394,
+   "h": 379
+  },
+  "lvbadge_R": {
+   "src": "assets2/ui/lvbadge_R.png",
+   "w": 303,
+   "h": 268
+  },
+  "lvbadge_SR": {
+   "src": "assets2/ui/lvbadge_SR.png",
+   "w": 302,
+   "h": 268
+  },
+  "lvbadge_SSR": {
+   "src": "assets2/ui/lvbadge_SSR.png",
+   "w": 304,
+   "h": 268
+  },
+  "lvbadge_SSRP": {
+   "src": "assets2/ui/lvbadge_SSRP.png",
+   "w": 307,
+   "h": 276
+  },
+  "xpbar_frame": {
+   "src": "assets2/ui/xpbar_frame.png",
+   "w": 678,
+   "h": 101
+  },
+  "xpbar_fill": {
+   "src": "assets2/ui/xpbar_fill.png",
+   "w": 672,
+   "h": 96
+  },
+  "xpbar_s_frame": {
+   "src": "assets2/ui/xpbar_s_frame.png",
+   "w": 388,
+   "h": 96
+  },
+  "xpbar_s_fill": {
+   "src": "assets2/ui/xpbar_s_fill.png",
+   "w": 381,
+   "h": 92
+  },
+  "exp_orb": {
+   "src": "assets2/ui/exp_orb.png",
+   "w": 221,
+   "h": 193
+  },
+  "arrow_up": {
+   "src": "assets2/ui/arrow_up.png",
+   "w": 162,
+   "h": 190
+  },
+  "skill_scroll": {
+   "src": "assets2/ui/skill_scroll.png",
+   "w": 366,
+   "h": 255
+  },
+  "lock": {
+   "src": "assets2/ui/lock.png",
+   "w": 168,
+   "h": 187
+  },
+  "unlock": {
+   "src": "assets2/ui/unlock.png",
+   "w": 161,
+   "h": 188
+  },
+  "lvup_banner": {
+   "src": "assets2/ui/lvup_banner.png",
+   "w": 642,
+   "h": 195
+  },
+  "reward_panel": {
+   "src": "assets2/ui/reward_panel.png",
+   "w": 1064,
+   "h": 159
   }
  }
 }
