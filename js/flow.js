@@ -44,8 +44,8 @@ const RUN={
   async script(){
     const u=Auth.user;if(!u)throw new FlowError('ยังไม่ได้เข้าสู่ระบบ','noauth');
     if(gameLoaded){if(loadedUid!==u.uid){location.reload();return}return}
-    window.PH_SAVE_KEY='phero4_u_'+u.uid; // เซฟในเครื่องแยกตามผู้เล่น
-    await loadScript('js/game.js');await loadScript('js/gameui.js');
+    window.PH_SAVE_KEY='phero5_u_'+u.uid; // เซฟในเครื่องแยกตามผู้เล่น
+    await loadScript('js/game.js');await loadScript('js/gameui.js');await loadScript('js/gacha.js');
     if(typeof startGame!=='function'||typeof loadSave!=='function')throw new FlowError('ไฟล์เกมโหลดแล้วแต่ทำงานไม่ครบ (ระบบเกมไม่พร้อม)','broken');
     gameLoaded=true;loadedUid=u.uid},
   async cloud(){
@@ -64,10 +64,10 @@ const RUN={
     if(LOADMSG)notes.push(LOADMSG);
     const r=normalize(S,false);if(r.err)throw new FlowError('ข้อมูลผู้เล่นไม่ถูกต้อง: '+r.err,'check');
     if(r.warns&&r.warns.length)notes.push(r.warns.join(' / '));
-    if(S.team.some(i=>i!=null&&!CH[i]))throw new FlowError('ทีมมีตัวละครที่ไม่รู้จัก','check')},
+    if(S.team.some(i=>i!=null&&!CH[i])){S.team=S.team.map(i=>i!=null&&CH[i]?i:null)}},
   async sprites(){
-    const jobs=[];CH.forEach(c=>{jobs.push([c,4]);jobs.push([c,8]);jobs.push([c,2])});
-    for(let i=0;i<jobs.length;i++){spr(jobs[i][0],jobs[i][1]);frac=(i+1)/jobs.length;render();if(i%3===2)await frame()}},
+    // โหลดภาพตัวละคร/เอฟเฟกต์/UI ทั้งหมดล่วงหน้า (ไฟล์หาย → แจ้งเป็นภาษาไทย)
+    try{await preloadAll(p=>{frac=p;render()})}catch(e){throw new FlowError(e.message||'โหลดไฟล์ภาพของเกมไม่สำเร็จ','sprites')}},
   async begin(){
     const uid=Auth.user.uid;
     $('loadRoot').classList.add('hidden');document.body.classList.remove('title-mode');
@@ -79,7 +79,7 @@ function showErr(e){
   const box=$('lErrBtns');box.innerHTML='';
   const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{$('lErr').classList.add('hidden');fn()};box.appendChild(b)};
   const uid=window.Auth&&Auth.user&&Auth.user.uid;
-  const hasLocal=()=>{try{return !!uid&&localStorage.getItem('phero4_u_'+uid)!==null}catch(_){return false}};
+  const hasLocal=()=>{try{return !!uid&&localStorage.getItem('phero5_u_'+uid)!==null}catch(_){return false}};
   if(e.kind==='noauth'){add('กลับหน้า Title',toTitle);return}
   if(e.kind==='corrupt'){
     const src=typeof recoverySource==='function'?recoverySource():null;

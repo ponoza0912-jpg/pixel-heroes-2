@@ -11,7 +11,7 @@ const FB=()=>window.__FB;
 const prog=d=>!!(d&&d.own&&Object.keys(d.own).length);
 const H=d=>fnv(canon(d));
 const clone=o=>JSON.parse(JSON.stringify(o));
-const mk=()=>'phero4_cm_'+CS.uid;
+const mk=()=>'phero5_cm_'+CS.uid;
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const persist=()=>{try{localStorage.setItem(mk(),JSON.stringify({lastHash:CS.lastHash,pending:CS.pending,t:Date.now()}))}catch(e){}};
 const coded=(code,msg)=>Object.assign(new Error(msg||code),{code});
@@ -19,7 +19,7 @@ const uidOk=()=>{const u=FB()&&FB().currentUser();return !!(u&&CS.uid&&u.uid===C
 function normCloud(raw){if(raw===undefined||raw===null)return{err:'ไม่มี saveData'};if(typeof raw!=='object'||Array.isArray(raw))return{err:'saveData ไม่ใช่ Map'};const r=normalize(raw,false);return r.err?{err:r.err}:{data:r.data,fixed:r.fixed||[]}}
 const hashN=cur=>{const n=normCloud(cur);return n.data?H(n.data):null};
 function backupExtra(d,why){try{const a=getBk();a.unshift({t:new Date().toISOString(),why,code:enc(d)});a.length=Math.min(a.length,6);localStorage.setItem(BKK,JSON.stringify(a));return true}catch(e){return false}}
-function legacyProgress(){try{if(SV==='phero4')return null;const raw=localStorage.getItem('phero4');if(raw===null)return null;const r=normalize(JSON.parse(raw),false);return(!r.err&&hasProgress(r.data))?r.data:null}catch(e){return null}}
+function legacyProgress(){return null;/* เซฟรุ่นเก่า (ตัวละครชุดเดิม) ไม่นำมาใช้แล้ว */try{if(SV==='phero4')return null;const raw=localStorage.getItem('phero4');if(raw===null)return null;const r=normalize(JSON.parse(raw),false);return(!r.err&&hasProgress(r.data))?r.data:null}catch(e){return null}}
 function setStatus(k,detail){
   CS.status=k;const t=new Date().toLocaleTimeString('th-TH');
   const m={saving:['☁️ กำลังบันทึกขึ้นคลาวด์…',''],pending:['☁️ มีข้อมูลใหม่ รอบันทึกขึ้นคลาวด์…',''],saved:['☁️ บันทึกขึ้นคลาวด์แล้ว · '+t,''],
@@ -48,7 +48,12 @@ async function reconcile(uid){
     if(!uidOk())throw coded('ph/uid-mismatch','บัญชีไม่ตรงกัน');
     const workingOk=!(SAVE_LOCK&&LOCKKIND==='corrupt'),hasRaw=workingOk&&lastRaw!==null,meta=rd(mk());
     let pending=false,lastHash=null,had=false;
-    if(res.exists){
+    if(res.exists&&!(res.saveData&&res.saveData.v===SCHEMA)){
+      // เซฟบนคลาวด์เป็นโครงสร้างรุ่นเก่า (ตัวละครชุดเดิม) → ไม่นำกลับมา เริ่มเซฟใหม่แล้วเขียนทับ
+      const c=normCloud(res.saveData);lastHash=c.data?H(c.data):null;had=false;pending=true;
+      if(!workingOk||!(S&&S.v===SCHEMA))setWorking(fresh());
+      CS.notes.push('พบเซฟรุ่นเก่าบนคลาวด์ (ตัวละครชุดเดิม) ระบบเริ่มเซฟใหม่ให้และจะบันทึกทับ');
+    }else if(res.exists){
       const c=normCloud(res.saveData);
       if(c.err)throw coded('ph/bad-save','ข้อมูลเซฟบนคลาวด์ผิดรูปแบบ ('+c.err+') ระบบจึงไม่เขียนทับ');
       const cloud=c.data,ch=H(cloud);lastHash=ch;had=prog(cloud);
