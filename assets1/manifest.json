@@ -7,6 +7,7 @@
     128,
     240
    ],
+   "norm": 1.218,
    "rows": {
     "idle": {
      "row": 0,
@@ -31,6 +32,7 @@
     128,
     240
    ],
+   "norm": 1.021,
    "rows": {
     "idle": {
      "row": 0,
@@ -55,6 +57,7 @@
     128,
     240
    ],
+   "norm": 1.016,
    "rows": {
     "idle": {
      "row": 0,
@@ -79,6 +82,7 @@
     128,
     240
    ],
+   "norm": 1.024,
    "rows": {
     "idle": {
      "row": 0,
@@ -103,6 +107,7 @@
     128,
     240
    ],
+   "norm": 0.96,
    "rows": {
     "idle": {
      "row": 0,
@@ -127,6 +132,7 @@
     128,
     240
    ],
+   "norm": 0.938,
    "rows": {
     "idle": {
      "row": 0,
@@ -151,6 +157,7 @@
     128,
     240
    ],
+   "norm": 0.97,
    "rows": {
     "idle": {
      "row": 0,
@@ -175,6 +182,7 @@
     128,
     240
    ],
+   "norm": 0.965,
    "rows": {
     "idle": {
      "row": 0,
@@ -199,6 +207,7 @@
     128,
     240
    ],
+   "norm": 0.978,
    "rows": {
     "idle": {
      "row": 0,
@@ -223,6 +232,7 @@
     128,
     240
    ],
+   "norm": 0.94,
    "rows": {
     "idle": {
      "row": 0,
@@ -239,6 +249,106 @@
    },
    "scale": 0.8062,
    "fringe": 0.0019
+  },
+  "iwao": {
+   "atlas": "assets3/chars/iwao.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "norm": 0.944,
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.7675,
+   "fringe": 0.00047
+  },
+  "shiro": {
+   "atlas": "assets3/chars/shiro.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "norm": 0.924,
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.7939,
+   "fringe": 0.00088
+  },
+  "amane": {
+   "atlas": "assets3/chars/amane.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "norm": 0.928,
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.8,
+   "fringe": 0.00299
+  },
+  "raika": {
+   "atlas": "assets3/chars/raika.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "norm": 1.008,
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 7
+    }
+   },
+   "scale": 0.779,
+   "fringe": 0.00101
   }
  },
  "fx": {
@@ -506,6 +616,114 @@
    "blend": "lighter",
    "anchorType": "foot"
   },
+  "iwao_dome": {
+   "src": "assets3/fx/iwao_dome.png",
+   "frames": 8,
+   "w": 199,
+   "h": 195,
+   "anchor": [
+    100,
+    187
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "iwao_rock": {
+   "src": "assets3/fx/iwao_rock.png",
+   "frames": 6,
+   "w": 266,
+   "h": 261,
+   "anchor": [
+    133,
+    253
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "shiro_barrier": {
+   "src": "assets3/fx/shiro_barrier.png",
+   "frames": 8,
+   "w": 201,
+   "h": 220,
+   "anchor": [
+    100,
+    212
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "shiro_burst": {
+   "src": "assets3/fx/shiro_burst.png",
+   "frames": 6,
+   "w": 274,
+   "h": 257,
+   "anchor": [
+    137,
+    249
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "amane_circle": {
+   "src": "assets3/fx/amane_circle.png",
+   "frames": 8,
+   "w": 200,
+   "h": 247,
+   "anchor": [
+    100,
+    239
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "amane_talisman": {
+   "src": "assets3/fx/amane_talisman.png",
+   "frames": 6,
+   "w": 274,
+   "h": 147,
+   "anchor": [
+    137,
+    74
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "amane_aura": {
+   "src": "assets3/fx/amane_aura.png",
+   "frames": 6,
+   "w": 264,
+   "h": 240,
+   "anchor": [
+    132,
+    120
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "raika_bullet": {
+   "src": "assets3/fx/raika_bullet.png",
+   "frames": 6,
+   "w": 276,
+   "h": 145,
+   "anchor": [
+    138,
+    72
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "raika_blast": {
+   "src": "assets3/fx/raika_blast.png",
+   "frames": 7,
+   "w": 250,
+   "h": 273,
+   "anchor": [
+    125,
+    136
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
   "tsuku_star": {
    "src": "assets3/fx/tsuku_star.png",
    "frames": 8,
@@ -643,6 +861,22 @@
   "tsukuyomi": {
    "256": "assets3/portraits/tsukuyomi_256.png",
    "512": "assets3/portraits/tsukuyomi_512.png"
+  },
+  "iwao": {
+   "256": "assets3/portraits/iwao_256.png",
+   "512": "assets3/portraits/iwao_512.png"
+  },
+  "shiro": {
+   "256": "assets3/portraits/shiro_256.png",
+   "512": "assets3/portraits/shiro_512.png"
+  },
+  "amane": {
+   "256": "assets3/portraits/amane_256.png",
+   "512": "assets3/portraits/amane_512.png"
+  },
+  "raika": {
+   "256": "assets3/portraits/raika_256.png",
+   "512": "assets3/portraits/raika_512.png"
   }
  },
  "ui": {
@@ -1093,6 +1327,51 @@
    "src": "assets3/ui/ban_boss.png",
    "w": 760,
    "h": 160
+  },
+  "menu_bg": {
+   "src": "assets3/ui/menu_bg.webp",
+   "w": 900,
+   "h": 1599
+  },
+  "st_shield": {
+   "src": "assets3/ui/st_shield.png",
+   "w": 64,
+   "h": 64
+  },
+  "st_taunt": {
+   "src": "assets3/ui/st_taunt.png",
+   "w": 64,
+   "h": 64
+  },
+  "st_reflect": {
+   "src": "assets3/ui/st_reflect.png",
+   "w": 64,
+   "h": 64
+  },
+  "st_guard": {
+   "src": "assets3/ui/st_guard.png",
+   "w": 64,
+   "h": 64
+  },
+  "st_slow": {
+   "src": "assets3/ui/st_slow.png",
+   "w": 64,
+   "h": 64
+  },
+  "st_atk": {
+   "src": "assets3/ui/st_atk.png",
+   "w": 64,
+   "h": 65
+  },
+  "auto_on": {
+   "src": "assets3/ui/auto_on.png",
+   "w": 160,
+   "h": 161
+  },
+  "auto_off": {
+   "src": "assets3/ui/auto_off.png",
+   "w": 160,
+   "h": 161
   }
  }
 }
