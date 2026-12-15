@@ -1,4 +1,5 @@
-/* PIXEL HEROES — เสียงประกอบ + เพลงพื้นหลังแบบชิปทูน สังเคราะห์สดด้วย WebAudio (ไม่ใช้ไฟล์เสียง)
+/* PIXEL HEROES — เสียงประกอบ (สังเคราะห์สดด้วย WebAudio) + เพลงพื้นหลัง
+   เพลงหน้าหลัก/ต่อสู้ใช้ไฟล์ assets3/audio/*.mp3 (วนเล่นไม่รู้จบ) · ระหว่างโหลดหรือโหลดไม่ได้ ใช้เพลงชิปทูนสังเคราะห์แทน
    Snd.sfx(name)  เล่นเอฟเฟกต์ · Snd.bgm('title'|'menu'|'battle'|'gacha'|null) เปลี่ยนเพลง
    ตั้งค่า: เสียงเอฟเฟกต์ (ph_sound) และ เพลง (ph_music) แยกกัน เก็บใน localStorage */
 (function(){
@@ -15,7 +16,7 @@ function init(){if(ctx||!AC)return ctx;try{ctx=new AC();master=ctx.createGain();
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ctx=null}return ctx}
 /* เบราว์เซอร์มือถือต้องมีการแตะก่อนจึงเล่นเสียงได้ */
 /* Chrome มือถือนับเฉพาะ touchend/click/pointerup/keydown เป็นการอนุญาตเสียง (touchstart/pointerdown ไม่นับ) */
-function unlock(){if(!init())return;if(ctx.state!=='running')ctx.resume().then(()=>{if(want&&!cur)startSong(want)}).catch(()=>{});else if(want&&!cur)startSong(want)}
+function unlock(){if(!init())return;loadSfx();Object.keys(TRACKS).forEach(n=>{if(musOn)loadTrack(n)});if(ctx.state!=='running')ctx.resume().then(()=>{if(want&&!cur)startSong(want)}).catch(()=>{});else if(want&&!cur)startSong(want)}
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>addEventListener(e,unlock,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){stopSong();ctx.suspend().catch(()=>{})}else ctx.resume().then(()=>{if(want&&!cur)startSong(want)}).catch(()=>{})});
 /* ---------- ตัวสร้างเสียงพื้นฐาน ---------- */
@@ -74,7 +75,23 @@ const FX={
   ok:t=>{osc(t,N(79),.08,'square',.1);osc(t+.07,N(86),.14,'square',.1)},
   deny:t=>{osc(t,220,.12,'square',.12);osc(t+.1,165,.18,'square',.12)}
 };
-function sfx(name){if(!sfxOn||!init())return;const f=FX[name];if(!f)return;
+/* ---------- เสียงเอฟเฟกต์จากไฟล์ (ElevenLabs) — ไม่มีไฟล์/ยังโหลดไม่เสร็จ → ใช้เสียงสังเคราะห์ใน FX แทน ---------- */
+/* ชื่อเสียง → [ไฟล์, ความดัง] · ui_* อยู่ assets3/audio/sfx, เสียงต่อสู้อยู่ assets4/audio/sfx */
+const SFXF={click:['ui_click',.55],back:['ui_back',.5],confirm:['ui_confirm',.6],ok:['ui_confirm',.6],deny:['ui_deny',.6],popup:['ui_popup',.55],starup:['ui_starup',.7]};
+['slash','katana','bash','tal','water','fire','arrow','ice','heavy','star','gun','holy_strike'].forEach(n=>SFXF[n]=[n,.5]);   // ตีปกติ (เล่นบ่อย → เบากว่า)
+[['hit',.5],['spark',.45],['heal',.55],['boss',.8],['win',.7],['lose',.7]].forEach(([n,v])=>SFXF[n]=[n,v]);
+['twin_gale','violet_moon','blossom','iron_bulwark','aqua_burst','meteor_fall','maple_rain','blizzard','dragon_wave','star_fall','stone_aegis','lion_bulwark','sacred_dance','thunder_shot'].forEach(n=>SFXF['sk_'+n]=['sk_'+n,.75]);
+const SFXALT={back:'click',confirm:'ok',popup:'click',starup:'card_SSR',holy_strike:'slash'};   // ไม่มีไฟล์ → ใช้เสียงนี้แทน
+const sdir=f=>f.startsWith('ui_')?'assets3':'assets4';
+/* ไฟล์เสียงที่มีจริง (อัปเดตอัตโนมัติโดย tools/build_sfx.py — ไม่โหลดไฟล์ที่ไม่มี) */
+const HAVE_SFX=/*HAVE_SFX*/['arrow','bash','boss','fire','gun','heal','heavy','hit','holy_strike','ice','katana','lose','sk_aqua_burst','sk_blizzard','sk_blossom','sk_dragon_wave','sk_iron_bulwark','sk_lion_bulwark','sk_maple_rain','sk_meteor_fall','sk_sacred_dance','sk_star_fall','sk_stone_aegis','sk_thunder_shot','sk_twin_gale','sk_violet_moon','slash','spark','star','tal','ui_back','ui_click','ui_confirm','ui_deny','ui_popup','ui_starup','water','win']/*END*/;
+const SBUF={},SLOAD={};
+function loadSfx(){if(!init())return;Object.values(SFXF).forEach(([f])=>{if(SBUF[f]||SLOAD[f]||!HAVE_SFX.includes(f))return;
+  SLOAD[f]=fetch(sdir(f)+'/audio/sfx/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+    .then(a=>new Promise((ok,no)=>{const p=ctx.decodeAudioData(a,ok,no);if(p&&p.then)p.then(ok,no)})).then(b=>{SBUF[f]=b}).catch(()=>{})})}
+function playBuf(b,vol,t){const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=vol;s.buffer=b;s.connect(g);g.connect(sfxBus);s.start(t)}
+function sfx(name){if(!sfxOn||!init())return;const alt=SFXALT[name],pick=k=>{const e=SFXF[k];return e&&SBUF[e[0]]?e:null},ff=pick(name)||(alt&&pick(alt)),fb=ff&&SBUF[ff[0]];
+  const f=fb?(t=>playBuf(fb,ff[1]/.55,t)):FX[name]||FX[alt];if(!f)return;
   if(ctx.state!=='running'){if(document.hidden)return;ctx.resume().then(()=>{try{f(ctx.currentTime+.005)}catch(e){}}).catch(()=>{});return}const n=performance.now();
   if(last[name]&&n-last[name]<45)return;last[name]=n;try{f(ctx.currentTime+.005)}catch(e){}}
 /* ---------- เพลงพื้นหลัง (ซีเควนเซอร์แบบ lookahead) ----------
@@ -87,8 +104,23 @@ const SONGS={
   gacha:{bpm:84,steps:8,chords:[62,58,55,57],mel:[74,0,0,77,81,0,79,0, 77,0,0,74,72,0,0,0, 74,0,77,0,82,0,81,79, 81,0,0,0,0,0,0,0],lead:'sine',arp:[0,7,10,14,19],drum:0,pad:1}
 };
 let want=null,cur=null,timer=0,step=0,nextT=0;
-function startSong(n){stopSong();if(!n||!musOn||!init()||ctx.state!=='running')return;cur=n;step=0;nextT=ctx.currentTime+.08;timer=setInterval(sched,25)}
-function stopSong(){if(timer){clearInterval(timer);timer=0}cur=null}
+/* ---------- เพลงจากไฟล์ (วนซ้ำแบบไร้รอยต่อด้วย AudioBufferSourceNode.loop) ---------- */
+const TRACKS={menu:'assets3/audio/bgm_menu.mp3',battle:'assets3/audio/bgm_battle.mp3'},TRACK_VOL=2.6; // musBus .22 × 2.6 ≈ .57
+const BUF={},LOADING={},POS={};let src=null,srcName=null,srcT0=0,trackGain=null;
+function loadTrack(n){if(BUF[n]||LOADING[n]||!TRACKS[n]||!init())return;
+  LOADING[n]=fetch(TRACKS[n]).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})
+    .then(a=>new Promise((ok,no)=>{const p=ctx.decodeAudioData(a,ok,no);if(p&&p.then)p.then(ok,no)}))
+    .then(b=>{BUF[n]=b;if(cur===n&&!src)startSong(n)})            // โหลดเสร็จตอนกำลังเล่นเพลงสำรองอยู่ → สลับเป็นไฟล์
+    .catch(()=>{LOADING[n]=null;TRACKS[n]=null})}                    // โหลดไม่ได้ → ใช้เพลงสังเคราะห์ต่อไป
+function playTrack(n){const b=BUF[n];trackGain=ctx.createGain();trackGain.gain.setValueAtTime(.0001,ctx.currentTime);trackGain.gain.linearRampToValueAtTime(TRACK_VOL,ctx.currentTime+.6);
+  trackGain.connect(musBus);src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(trackGain);
+  const off=(POS[n]||0)%b.duration;src.start(0,off);srcName=n;srcT0=ctx.currentTime-off}
+function stopTrack(){if(!src)return;try{POS[srcName]=(ctx.currentTime-srcT0)%src.buffer.duration;const g=trackGain,s=src,t=ctx.currentTime;
+  g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(.0001,t+.25);s.stop(t+.3)}catch(e){}src=null;srcName=null}
+function startSong(n){stopSong();if(!n||!musOn||!init()||ctx.state!=='running')return;cur=n;
+  if(TRACKS[n]){loadTrack(n);if(BUF[n]){playTrack(n);return}}       // ยังโหลดไม่เสร็จ → เล่นเพลงสังเคราะห์ไปก่อน
+  if(!SONGS[n])return;step=0;nextT=ctx.currentTime+.08;timer=setInterval(sched,25)}
+function stopSong(){if(timer){clearInterval(timer);timer=0}stopTrack();cur=null}
 function sched(){if(!ctx||!cur)return;const s=SONGS[cur],dt=60/s.bpm/2;     // 1 ขั้น = เขบ็ด 1 ชั้น
   while(nextT<ctx.currentTime+.12){play(s,step,nextT,dt);step++;nextT+=dt}}
 function play(s,i,t,dt){const bar=Math.floor(i/s.steps)%s.chords.length,root=s.chords[bar],k=i%s.steps,B=musBus;
@@ -106,7 +138,11 @@ function play(s,i,t,dt){const bar=Math.floor(i/s.steps)%s.chords.length,root=s.c
 function bgm(n){want=n||null;if(want===cur)return;if(!want){stopSong();return}if(ctx&&ctx.state==='running')startSong(want)}
 function setSfx(v){sfxOn=!!v;save('ph_sound',sfxOn);if(sfxOn){unlock();sfx('click')}}
 function setMusic(v){musOn=!!v;save('ph_music',musOn);if(musBus)musBus.gain.value=musOn?.22:0;if(musOn){unlock();const w=want;cur=null;bgm(w)}else stopSong()}
-window.Snd={sfx,bgm,setSfx,setMusic,get sfxOn(){return sfxOn},get musicOn(){return musOn},unlock};
+window.Snd={sfx,bgm,setSfx,setMusic,get sfxOn(){return sfxOn},get musicOn(){return musOn},unlock,
+  get state(){return{cur,track:srcName,synth:!!timer,loaded:Object.keys(BUF),sfx:Object.keys(SBUF),ctx:ctx&&ctx.state}},btnSfx:b=>btnSfx(b)};
 /* เสียงคลิกปุ่มทั่วไป */
-addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('#dbg'))sfx('click')},true);
+/* เสียงปุ่มทั่วไป: เลือกตามชนิดปุ่ม (ปิด/ย้อนกลับ = back, ยืนยัน = confirm, เปิดหน้าต่าง = popup, อื่น ๆ = click) · ปุ่มกำหนดเองได้ด้วย data-sfx */
+const BTN_BACK='.xbtn,[data-back],.a-close,.gbk,.pfClose,#nkNo,#pkX',BTN_OK='#tOk,#gOk,#startBtn,#nkOk,#loginSubmitBtn,#registerSubmitBtn,#mDefeat button,.lbtn.gold',BTN_POP='#bset,#settingsBtn,#gIdx';
+function btnSfx(b){if(b.dataset.sfx)return b.dataset.sfx;if(b.matches(BTN_BACK)||b.textContent.trim()==='ปิด')return 'back';if(b.matches(BTN_OK))return 'confirm';if(b.matches(BTN_POP))return 'popup';return 'click'}
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('#dbg'))sfx(btnSfx(b))},true);
 })();

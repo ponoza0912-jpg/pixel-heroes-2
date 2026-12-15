@@ -27,9 +27,9 @@ function drawHeroes(){
   const title=mode==='title',ids=(lineup.length?lineup:[0,1,2,3]).filter(id=>CH[id]),n=ids.length,feet=Math.round(CH_*(title?.56:.705)),
     sc=CH_*(title?.17:.185)/BODY_H,gap=Math.min(122,(CW-40)/Math.max(1,n)),jump=cheer?Math.abs(Math.sin(frame*.3))*10:0;
   const x0=CW/2-(n-1)*gap/2;ctx.imageSmoothingEnabled=true;
-  ids.forEach((id,i)=>{const c=CH[id],H=BODY_H*sc,x=x0+i*gap,b=Math.abs(Math.sin(frame*.07+i*1.3))*2+jump,flip=title&&i>=n/2;
+  ids.forEach((id,i)=>{const c=CH[id],H=BODY_H*sc,x=x0+i*gap,b=jump,flip=title&&i>=n/2;
     {const g=ctx.createRadialGradient(x,feet,2,x,feet,H*.3);g.addColorStop(0,'rgba(10,0,30,.55)');g.addColorStop(1,'rgba(10,0,30,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,feet,H*.3,H*.075,0,0,6.28);ctx.fill()}
-    drawChar(ctx,c,'idle',frame/60+i*.37,x,feet-b,sc,flip)})}
+    drawCalm(ctx,c,frame/60+i*1.1,x,feet-b,sc,flip)})}
 function loop(){
   if(mode==='off'||document.hidden){raf=0;return}
   frame++;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cvs.width,cvs.height);ctx.imageSmoothingEnabled=false;
@@ -38,7 +38,7 @@ function loop(){
   petals.forEach(p=>{p.s+=.04;p.x+=p.vx+Math.sin(p.s)*.3;p.y+=p.vy;if(p.y>CH_+5){p.y=-4;p.x=Math.random()*(CW+20)}if(p.x<-4)p.x=CW+4;ctx.fillStyle='#ffa6d8';ctx.fillRect(Math.floor(p.x),Math.floor(p.y),p.z,p.z)});
   raf=requestAnimationFrame(loop)}
 function play(){if(!raf&&mode!=='off')raf=requestAnimationFrame(loop)}
-function setMode(m){if(m==='title'&&window.Snd)Snd.bgm('title');mode=m;cvs.style.display=m==='off'?'none':'block';if(m==='off'){if(raf){cancelAnimationFrame(raf);raf=0}ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cvs.width,cvs.height)}else play()}
+function setMode(m){if(m==='title'&&window.Snd)Snd.bgm('menu');mode=m;cvs.style.display=m==='off'?'none':'block';if(m==='off'){if(raf){cancelAnimationFrame(raf);raf=0}ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cvs.width,cvs.height)}else play()}
 function setLineup(ids){lineup=ids.slice()}
 function showScreen(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id))}
 function show(){showScreen('scTitle');$('stage').dataset.scr='title';$('cv').style.display='none';cheer=false;lineup=[0,10,1,2];setMode('title');$('startBtn').disabled=false}

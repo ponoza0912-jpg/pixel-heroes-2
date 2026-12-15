@@ -38,6 +38,9 @@ function drawChar(ctx,c,state,t,x,y,scale,flip,tint,frame){
   const row=m.rows[state]?m.rows[state].row:0,f=frame!=null?frame:charFrame(c,state,t),C=m.cell;scale*=m.norm||1;  // norm = ปรับขนาดให้ทุกตัวดูใหญ่เท่ากัน
   ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
   ctx.drawImage(a,f*C,row*C,C,C,-m.pivot[0]*scale,-m.pivot[1]*scale,C*scale,C*scale);ctx.restore();return true}
+/* ท่ายืนแบบนิ่ง (หน้าเมนู/โปรไฟล์/ตู้กาชา): ใช้ภาพยืนภาพแรกภาพเดียว + หายใจเบา ๆ (ยืดสูง ±1%) ไม่สลับเฟรม → ไม่สั่น ไม่เวียนหัว */
+function drawCalm(ctx,c,t,x,y,scale,flip,tint){const k=1+.01*Math.sin(t*1.8);ctx.save();ctx.translate(x,y);ctx.scale(1,k);
+  const r=drawChar(ctx,c,'idle',0,0,0,scale,flip,tint,0);ctx.restore();return r}
 /* ความสูงตัวละครจริงในช่อง (ใช้วางแถบเลือด) ≈ 208px */
 const BODY_H=208;
 /* ---------- เอฟเฟกต์ ---------- */

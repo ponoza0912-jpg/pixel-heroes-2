@@ -412,8 +412,8 @@ button{font-family:inherit}
 #bnr img{width:88cqw;height:auto;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.7));opacity:0}
 #bnr:not(.show){visibility:hidden}
 #bnr.show img{animation:bnrIn 1.3s ease-out both}#bnr.show.boss img{animation:bnrBoss 1.8s ease-out both}
-@keyframes bnrIn{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(.95)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-4cqw)}}
-@keyframes bnrBoss{0%{opacity:0;transform:scale(2.2)}12%{opacity:1;transform:scale(.9)}18%{transform:scale(1.04) translateX(-1cqw)}22%{transform:scale(1) translateX(1cqw)}26%{transform:translateX(0)}85%{opacity:1}100%{opacity:0}}
+@keyframes bnrIn{0%{opacity:0;transform:scale(1.12)}15%{opacity:1;transform:scale(.95)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-4cqw)}}
+@keyframes bnrBoss{0%{opacity:0;transform:scale(1.12)}12%{opacity:1;transform:scale(.9)}18%{transform:scale(1.04) translateX(-1cqw)}22%{transform:scale(1) translateX(1cqw)}26%{transform:translateX(0)}85%{opacity:1}100%{opacity:0}}
 
 /* 6.9 — ปุ่มอัพดาวเล็กลง + ใช้ความสูงจริง (เดิม aspect-ratio ทำให้ Chrome Android ไม่นับความสูง ปุ่มทับข้อความสกิล) */
 #bagPanel .prev .up .upb{width:36cqw;height:11.2cqw;aspect-ratio:auto;flex:none}
@@ -441,3 +441,11 @@ button.auto small{top:100%;margin-top:1.6cqw;font-size:max(9px,2.4cqw)}
 button.auto b{display:none}
 button.auto small{margin-top:-1.4cqw;font-size:max(9px,2.4cqw);color:#bfffcf}
 button.auto.off small{color:#ffb0b0}
+
+/* 7.7 — แผงรายละเอียดในกระเป๋าบนจอเตี้ย (เบราว์เซอร์ในแอปมีแถบเครื่องมือ): ห้ามแถวถูกบีบจนข้อความทับปุ่มอัพดาว
+   ทุกแถวสูงเท่าเนื้อหาจริง (max-content) · ไม่มีกล่องเลื่อนซ้อนใน · ถ้าไม่พอให้เลื่อนทั้งแผงแทน */
+#bagPanel .prev{grid-template-rows:repeat(7,max-content);grid-auto-rows:max-content;align-content:start;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:min(46cqw,34cqh)}
+#bagPanel .prev .sk{overflow:visible;max-height:none}
+#bagPanel .prev .up .bar{height:4.1cqw;aspect-ratio:auto}
+#bagPanel .prev .up{min-height:max-content}
+#bagPanel{grid-template-rows:auto auto auto minmax(18cqh,1fr) auto auto}

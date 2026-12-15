@@ -26,7 +26,7 @@ function card(c,o){o=o||{};const d=document.createElement('div');d.className='cc
   return d}
 /* ---------- สลับหน้า ---------- */
 const MAP={title:'scTitle',menu:'scMenu',battle:'scBattle',team:'scTeam',bag:'scBag',gacha:'scGacha'};
-function go(name){{const bi=$('bgImg');if(bi){const want=name==='battle'&&uiSrc('battle_bg')?uiSrc('battle_bg'):(name==='menu'||name==='team'||name==='bag')&&uiSrc('menu_bg')?uiSrc('menu_bg'):'assets1/bg.webp';if(bi.getAttribute('src')!==want)bi.setAttribute('src',want);$('stage').classList.toggle('bbg',name==='battle')}}if(window.Snd)Snd.bgm(name==='battle'?'battle':name==='gacha'?'gacha':name==='title'?'title':'menu');
+function go(name){{const bi=$('bgImg');if(bi){const want=name==='battle'&&uiSrc('battle_bg')?uiSrc('battle_bg'):(name==='menu'||name==='team'||name==='bag')&&uiSrc('menu_bg')?uiSrc('menu_bg'):'assets1/bg.webp';if(bi.getAttribute('src')!==want)bi.setAttribute('src',want);$('stage').classList.toggle('bbg',name==='battle')}}if(window.Snd)Snd.bgm(name==='battle'?'battle':'menu');
   screen=name;ensureTeams();
   document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===MAP[name]));
   $('stage').dataset.scr=name;$('cv').style.display=name==='battle'?'block':'none';
@@ -47,11 +47,11 @@ function openNameDlg(first){const m=$('mNick'),cost=first||!(S.nameN>0)?0:RENAME
    '<div class="nkBtns"><button id="nkOk" class="lbtn gold" type="button">ยืนยัน</button>'+(first?'':'<button id="nkNo" class="lbtn purple" type="button">ยกเลิก</button>')+'</div></div>';
   const inp=$('nkIn'),err=m.querySelector('.nkErr');inp.value=first?'':(S.name||'');
   m.querySelector('.nkCost').innerHTML=first?'':(cost?'ค่าเปลี่ยนชื่อ <b>💎 '+cost.toLocaleString()+'</b> (คุณมี '+S.gems.toLocaleString()+')':'เปลี่ยนชื่อครั้งแรก <b>ฟรี</b> · ครั้งต่อไปใช้ 💎 '+RENAME_COST.toLocaleString());
-  const ok=()=>{const n=cleanName(inp.value);if(!nameOk(n)){err.textContent='ชื่อต้องยาว 2–12 ตัวอักษร';return}
+  const ok=()=>{const n=cleanName(inp.value);if(!nameOk(n)){err.textContent='ชื่อต้องยาว 2–12 ตัวอักษร';window.Snd&&Snd.sfx('deny');return}
     if(!first&&n===S.name){m.classList.remove('on');return}
-    if(cost&&S.gems<cost){err.textContent='💎 เพชรไม่พอ ต้องใช้ '+cost.toLocaleString()+' เพชร';return}
+    if(cost&&S.gems<cost){err.textContent='💎 เพชรไม่พอ ต้องใช้ '+cost.toLocaleString()+' เพชร';window.Snd&&Snd.sfx('deny');return}
     if(cost)S.gems-=cost;if(!first&&S.name)S.nameN=(S.nameN||0)+1;S.name=n;commit();hud();buildMenu();m.classList.remove('on');m.dataset.first='';
-    toast(first?'ยินดีต้อนรับ '+n+'!':'เปลี่ยนชื่อเป็น '+n+' แล้ว'+(cost?' (−💎'+cost.toLocaleString()+')':''));window.Snd&&Snd.sfx('card_SR');if($('mProfile').classList.contains('on'))renderProfile()};
+    toast(first?'ยินดีต้อนรับ '+n+'!':'เปลี่ยนชื่อเป็น '+n+' แล้ว'+(cost?' (−💎'+cost.toLocaleString()+')':''));if($('mProfile').classList.contains('on'))renderProfile()};
   $('nkOk').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};if($('nkNo'))$('nkNo').onclick=()=>m.classList.remove('on');
   m.classList.add('on');setTimeout(()=>inp.focus(),50)}
 window.openNameDlg=openNameDlg;
@@ -72,17 +72,17 @@ function renderProfile(){const m=$('mProfile'),av=avatarChar(),cost=S.nameN>0?RE
   CH.slice().sort((a,b)=>RO[a.r]-RO[b.r]||a.id-b.id).forEach(c=>{const own=!!S.own[c.id],b=document.createElement('button');b.type='button';
     b.className='pfPick r-'+c.r+(own?'':' lock')+(av&&av.id===c.id?' on':'');b.innerHTML='<img alt=""><i></i>';b.querySelector('img').src=portrait(c);b.title=nm(c)+(own?'':' (ยังไม่มี)');
     if(!own)b.querySelector('i').style.backgroundImage='url('+uiSrc('lock')+')';
-    b.onclick=()=>{if(!own){toast('🔒 ยังไม่มี '+c.n+' — สุ่มให้ได้ก่อนถึงจะใช้เป็นรูปโปรไฟล์ได้');return}S.avatar=c.id;commit();buildMenu();renderProfile()};g.appendChild(b)});
+    b.onclick=()=>{if(!own){window.Snd&&Snd.sfx('deny');toast('🔒 ยังไม่มี '+c.n+' — สุ่มให้ได้ก่อนถึงจะใช้เป็นรูปโปรไฟล์ได้');return}S.avatar=c.id;commit();buildMenu();renderProfile()};g.appendChild(b)});
   const cv=m.querySelector('.pfTeam'),x=cv.getContext('2d'),ids=S.team.slice(),t0=performance.now();cancelAnimationFrame(PF_RAF);
   const draw=now=>{if(!m.classList.contains('on')||!cv.isConnected)return;const t=(now-t0)/1000;x.clearRect(0,0,cv.width,cv.height);
     const n=ids.length,sc=Math.min(.95,190/BODY_H);
     if(!ids.some(i=>i!=null)){x.fillStyle='#cbb8ff';x.font='bold 26px sans-serif';x.textAlign='center';x.fillText('ยังไม่ได้จัดทีม',cv.width/2,cv.height/2)}
     ids.forEach((id,i)=>{const px=cv.width*(.08+.84*(i+.5)/n),py=cv.height-84;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(px,py,40,9,0,0,7);x.fill();
-      if(id!=null&&CH[id])drawChar(x,CH[id],'idle',t+i*.27,px,py,sc,false)});
+      if(id!=null&&CH[id])drawCalm(x,CH[id],t+i*1.1,px,py,sc,false)});
     PF_RAF=requestAnimationFrame(draw)};
   m.classList.add('on');PF_RAF=requestAnimationFrame(draw)}
 function closeProfile(){$('mProfile').classList.remove('on');cancelAnimationFrame(PF_RAF)}
-window.openProfile=()=>{renderProfile();window.Snd&&Snd.sfx('click')};
+window.openProfile=()=>{renderProfile();window.Snd&&Snd.sfx('popup')};
 function hudUI(){if(!inited)return;const gm=(S.gems||0).toLocaleString('en-US');$('mGem').textContent=gm;$('gGem').textContent=gm;
   $('bWave').textContent='WAVE '+S.wave;$('bBoss').classList.toggle('hidden',S.wave%5!==0);$('mBest').textContent='ด่านสูงสุด '+S.best}
 /* ---------- ต่อสู้ ---------- */
@@ -152,11 +152,11 @@ function renderBag(){
   pv.querySelector('.rr').textContent=RARN[c.r]+' · '+RN[c.role]+(own?'':' · ยังไม่มีตัวละคร');
   {const sw=pv.querySelector('.stars');for(let i=0;i<MAX_STAR;i++){const im=document.createElement('img');im.alt='';im.src=uiSrc(i<st?'star_on':'star_off');sw.appendChild(im)}if(!own)sw.style.display='none'}
   {const ic=k=>'<img class="si" alt="" src="'+uiSrc('ic_stat_'+k)+'">';pv.querySelector('.stt').innerHTML=ic('hp')+s.hp+' '+ic('atk')+s.atk+' '+ic('spd')+(s.spd/1.4).toFixed(2)+'/วิ'}
-  const bar=pv.querySelector('.bar'),btn=pv.querySelector('.upb');
+  const bar=pv.querySelector('.bar'),btn=pv.querySelector('.upb');if(btn)btn.dataset.sfx='none';   // เสียงของปุ่มนี้ = ui_starup (เล่นเมื่ออัพสำเร็จ)
   if(!own||!need){bar.querySelector('i').style.width='100%';bar.querySelector('span').textContent=own?'🧩 '+n+' · ดาวเต็มแล้ว':'🧩 '+n+' · ต้องมีตัวละครก่อน';btn.disabled=true;btn.querySelector('span').textContent=own?'ดาวเต็ม':'ยังไม่มีตัวละคร'}
   else{bar.querySelector('i').style.width=Math.min(100,n/need*100)+'%';bar.querySelector('span').textContent='🧩 '+n+' / '+need;
     btn.disabled=n<need;btn.querySelector('span').textContent='อัพเป็น '+(st+1)+' ดาว · '+need+' เศษ';
-    btn.onclick=()=>{if(starUp(c.id)){toast('⭐ '+c.n+' ขึ้นเป็น '+(st+1)+' ดาว!');window.Snd&&Snd.sfx('card_SSR');renderBag()}}}
+    btn.onclick=()=>{if(starUp(c.id)){toast('⭐ '+c.n+' ขึ้นเป็น '+(st+1)+' ดาว!');window.Snd&&Snd.sfx('starup');renderBag()}}}
   {const lx=pv.querySelector('.lvx'),nd=xpNeed(L),x=(S.xp&&S.xp[c.id])||0;lx.querySelector('b').textContent='Lv '+L;lx.querySelector('.xo').src=uiSrc('exp_orb');{const xb=lx.querySelector('.xb');requestAnimationFrame(()=>xb.style.setProperty('--xbw',xb.clientWidth+'px'))}lx.querySelector('i').style.width=(L>=LV_CAP?100:Math.min(100,x/nd*100))+'%';lx.querySelector('small').textContent=L>=LV_CAP?'เลเวลสูงสุด':'XP '+x+' / '+nd;if(!own)lx.style.display='none'}
   {const u=c.skill.up||{},sk=pv.querySelector('.sk');sk.innerHTML='';
    const a=document.createElement('div');a.className='skh';a.innerHTML='<img class="si" alt="">';a.querySelector('img').src=uiSrc('skill_scroll');a.appendChild(document.createTextNode(c.skill.name+' (พลังสกิล '+Math.round(sp.pow*100)+'%) — '+c.skill.desc));sk.appendChild(a);

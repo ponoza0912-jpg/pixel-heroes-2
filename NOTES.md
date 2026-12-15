@@ -141,3 +141,30 @@
 
 ## 7.6 (2026-12-15) — ภาพปุ่ม AUTO เปิด/ปิด
 - assets3/ui/auto_on.png, auto_off.png (build_auto_btn, UI3 'auto_') · ป้าย "AUTO ON/OFF" ใต้ปุ่ม · assets3 = 80 ไฟล์
+
+## 7.7 (2026-12-15) — แก้ข้อความสกิลทับปุ่มอัพดาวบนจอเตี้ย (เบราว์เซอร์ในแอป เช่น LINE ที่มีแถบเครื่องมือ)
+- สาเหตุ: แถวใน .prev เป็น auto + .sk เป็นกล่องเลื่อน (overflow:auto → ความสูงขั้นต่ำ 0) + แถบเศษใช้ aspect-ratio → จอเตี้ยแถวถูกบีบจนทับกัน
+- แก้: แถวทั้งหมด max-content, .sk ไม่เลื่อนในตัว, แถบเศษสูงคงที่, ให้ทั้งแผงเลื่อนแทน, แถวรายการตัวละคร minmax 18cqh · tests/test_bagfit.py (600/690/915 px)
+
+## 7.8 (2026-12-15) — ลดอาการตัวละครสั่น: drawCalm() (sprites.js) = ภาพยืนเฟรมแรก + หายใจ ±1% ใช้ในหน้าเมนู/โปรไฟล์/ตู้กาชา (เอาการเด้งขึ้นลงออก) · ฉากต่อสู้ FPS.idle 6 → 3.5
+
+## 7.9 (2026-12-15) — เพลงพื้นหลังจากไฟล์
+- assets3/audio/bgm_menu.mp3 (Waiting at the Torii, 2:36) = หน้าหลัก/จัดทีม/กระเป๋า · bgm_battle.mp3 (Four Blades Drawn, 2:00) = ฉากต่อสู้ · ตัดเงียบหัวท้าย + 96kbps (ต้นฉบับใน assets_src/audio)
+- audio.js: AudioBufferSourceNode.loop (วนไร้รอยต่อ), เฟดเข้า 0.6 วิ/ออก 0.25 วิ, จำตำแหน่งเพลงเมื่อสลับหน้า/ซ่อนแอป, โหลดไม่ได้ → ใช้เพลงสังเคราะห์เดิม · หน้า Title/กาชายังเป็นเพลงสังเคราะห์
+- Snd.state (ดีบัก/ทดสอบ) · tests/test_audio.py M1–M5 · assets3 = 82 ไฟล์
+
+## 7.10 (2026-12-15) — หน้ากาชาใช้เพลงหน้าหลัก (bgm_menu) เล่นต่อเนื่องเวลาสลับหน้า (ไม่เริ่มใหม่) · test_audio M6
+
+## 7.11 (2026-12-15) — หน้า Title/ล็อกอินใช้เพลงหน้าหลัก (เล่นต่อเนื่องเข้าเกม) · ตอนนี้เพลงมี 2 แบบ: battle (ฉากต่อสู้) และ menu (หน้าอื่นทั้งหมด) · test_audio M7
+- ป้าย VICTORY/BOSS ซูมเข้าเริ่มที่ 1.12 เท่า (เดิม 1.6/2.2) ไม่ล้นขอบจอ 360px
+
+## 7.12 (2026-12-15) — เสียง UI จาก ElevenLabs (ชุด 1)
+- assets3/audio/sfx/ui_{click,back,confirm,deny,popup,starup}.mp3 (ตัดเงียบ, ปรับ peak -1 dB, mono 64k; ต้นฉบับ assets_src/audio/sfx) · assets3 = 88 ไฟล์
+- audio.js: SFXF (ชื่อเสียง → ไฟล์ + ความดัง), โหลดตอนปลดล็อกเสียง, ไม่มีไฟล์ → เสียงสังเคราะห์เดิม (SFXALT) · btnSfx(): ปิด/ย้อนกลับ=back, ยืนยัน=confirm, ตั้งค่า/อัตรา=popup, อื่น ๆ=click, data-sfx กำหนดเอง ('none' = เงียบ)
+- deny: เพชรไม่พอ/ชื่อผิด/รูปโปรไฟล์ล็อก · starup: อัพดาวสำเร็จ · popup: เปิดโปรไฟล์ · test_audio M8
+
+## 7.13 (2026-12-15) — เสียงต่อสู้จาก ElevenLabs
+- assets4/audio/sfx/ (31 ไฟล์): ตีปกติ 11 (slash katana bash tal water fire arrow ice heavy star gun) + spark hit heal boss win lose + สกิล 14 (sk_*) · ต้นฉบับ assets_src/audio/sfx
+- tools/build_sfx.py: ตัดเงียบ/จำกัดความยาว/peak -1 dB/mono 64k, ui_* → assets3, อื่น ๆ → assets4, อัปเดต HAVE_SFX ใน audio.js อัตโนมัติ (โหลดเฉพาะไฟล์ที่มีจริง)
+- ชิโระตีปกติใช้ holy_strike (ยังไม่มีไฟล์ → ใช้เสียง slash แทน; SFXALT) · ความดัง: ตีปกติ .5, สกิล .75, boss .8 · test_audio M9
+- holy_strike (ชิโระตีปกติ) ได้ไฟล์แล้ว → assets4 = 32 ไฟล์

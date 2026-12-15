@@ -265,7 +265,7 @@ if(id==='healer'){if(u.n%2==0){const f=lowestAllies(fr,1)[0];after(at,()=>{if(f&
   else after(at,()=>{if(t.hp<=0)return;const T2=.28;window.Snd&&Snd.sfx('tal');BF.push({k:'tal',x:u.x+(u.side?-30:30)*u.k,y:mid(u),tx:t.x,ty:mid(t),t:T2,T:T2,s:u.k});after(T2,()=>{hit(u,t,.8);sparks(t.x,mid(t),'#ffd36a',8)})});return}
 if(id==='amane'){if(u.n%2==0){const f=lowestAllies(fr,1)[0];after(at,()=>{if(f&&f.hp>0){heal(u,f,1.4);BF.push({k:'fx',key:'amane_circle',x:f.x,y:f.y+4,t:.5,T:.5,s:f.k*.6,under:true})}})}
   else after(at,()=>{if(t.hp<=0)return;const T2=.3;window.Snd&&Snd.sfx('tal');shoot('amane_talisman',u,t,T2,.4);after(T2,()=>{hit(u,t,.9);sparks(t.x,mid(t),'#f9c',6)})});return}
-if(id==='iwao'||id==='shiro'){after(at,()=>{if(t.hp<=0)return;window.Snd&&Snd.sfx(id==='iwao'?'bash':'slash');
+if(id==='iwao'||id==='shiro'){after(at,()=>{if(t.hp<=0)return;window.Snd&&Snd.sfx(id==='iwao'?'bash':'holy_strike');
   if(id==='iwao')BF.push({k:'fx',key:'iwao_rock',x:t.x,y:t.y+4,t:.4,T:.4,s:t.k*.45});else BF.push({k:'slash',x:t.x,y:mid(t),t:.28,T:.28,col:'#fff6d0',glow:'#fc4',s:t.k,flip:!!u.side});hit(u,t,1)});return}
 if(id==='ryuka'){after(at,()=>{if(t.hp<=0)return;window.Snd&&Snd.sfx('heavy');BF.push({k:'slash',x:t.x,y:mid(t),t:.3,T:.3,col:'#dffff6',glow:'#2dc',s:t.k*1.1,flip:!!u.side});
   BF.push({k:'fx',key:'ryuka_impact',x:t.x,y:t.y+4,t:.4,T:.4,s:t.k*.5});hit(u,t,1)});return}
