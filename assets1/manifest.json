@@ -95,6 +95,150 @@
    },
    "scale": 0.6885,
    "fringe": 0.00016
+  },
+  "mizu": {
+   "atlas": "assets3/chars/mizu.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.779,
+   "fringe": 0.0019
+  },
+  "hinoka": {
+   "atlas": "assets3/chars/hinoka.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.8189,
+   "fringe": 0.00137
+  },
+  "kaede": {
+   "atlas": "assets3/chars/kaede.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.7704,
+   "fringe": 0.00047
+  },
+  "yuki": {
+   "atlas": "assets3/chars/yuki.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.8028,
+   "fringe": 0.00187
+  },
+  "ryuka": {
+   "atlas": "assets3/chars/ryuka.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.8221,
+   "fringe": 0.00072
+  },
+  "tsukuyomi": {
+   "atlas": "assets3/chars/tsukuyomi.png",
+   "cell": 256,
+   "pivot": [
+    128,
+    240
+   ],
+   "rows": {
+    "idle": {
+     "row": 0,
+     "frames": 4
+    },
+    "attack": {
+     "row": 1,
+     "frames": 5
+    },
+    "skill": {
+     "row": 2,
+     "frames": 8
+    }
+   },
+   "scale": 0.8062,
+   "fringe": 0.0019
   }
  },
  "fx": {
@@ -230,6 +374,174 @@
    "blend": "lighter",
    "anchorType": "center"
   },
+  "mizu_orb": {
+   "src": "assets3/fx/mizu_orb.png",
+   "frames": 6,
+   "w": 270,
+   "h": 187,
+   "anchor": [
+    135,
+    94
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "mizu_splash": {
+   "src": "assets3/fx/mizu_splash.png",
+   "frames": 8,
+   "w": 211,
+   "h": 245,
+   "anchor": [
+    106,
+    237
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "hinoka_meteor": {
+   "src": "assets3/fx/hinoka_meteor.png",
+   "frames": 8,
+   "w": 191,
+   "h": 259,
+   "anchor": [
+    96,
+    130
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "hinoka_blast": {
+   "src": "assets3/fx/hinoka_blast.png",
+   "frames": 8,
+   "w": 195,
+   "h": 259,
+   "anchor": [
+    98,
+    251
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "kaede_arrow": {
+   "src": "assets3/fx/kaede_arrow.png",
+   "frames": 6,
+   "w": 272,
+   "h": 133,
+   "anchor": [
+    136,
+    66
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "kaede_rain": {
+   "src": "assets3/fx/kaede_rain.png",
+   "frames": 8,
+   "w": 201,
+   "h": 360,
+   "anchor": [
+    100,
+    352
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "yuki_blizzard": {
+   "src": "assets3/fx/yuki_blizzard.png",
+   "frames": 8,
+   "w": 199,
+   "h": 268,
+   "anchor": [
+    100,
+    260
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "yuki_spike": {
+   "src": "assets3/fx/yuki_spike.png",
+   "frames": 7,
+   "w": 235,
+   "h": 225,
+   "anchor": [
+    118,
+    217
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "yuki_frost": {
+   "src": "assets3/fx/yuki_frost.png",
+   "frames": 4,
+   "w": 312,
+   "h": 286,
+   "anchor": [
+    156,
+    143
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "ryuka_dragon": {
+   "src": "assets3/fx/ryuka_dragon.png",
+   "frames": 8,
+   "w": 212,
+   "h": 187,
+   "anchor": [
+    106,
+    94
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "ryuka_impact": {
+   "src": "assets3/fx/ryuka_impact.png",
+   "frames": 7,
+   "w": 239,
+   "h": 229,
+   "anchor": [
+    120,
+    221
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
+  "tsuku_star": {
+   "src": "assets3/fx/tsuku_star.png",
+   "frames": 8,
+   "w": 227,
+   "h": 230,
+   "anchor": [
+    114,
+    115
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "tsuku_burst": {
+   "src": "assets3/fx/tsuku_burst.png",
+   "frames": 8,
+   "w": 228,
+   "h": 230,
+   "anchor": [
+    114,
+    115
+   ],
+   "blend": "lighter",
+   "anchorType": "center"
+  },
+  "tsuku_aura": {
+   "src": "assets3/fx/tsuku_aura.png",
+   "frames": 7,
+   "w": 247,
+   "h": 158,
+   "anchor": [
+    124,
+    150
+   ],
+   "blend": "lighter",
+   "anchorType": "foot"
+  },
   "heal_ring": {
    "src": "assets1/fx/heal_ring.png",
    "frames": 8,
@@ -307,6 +619,30 @@
   "guardian": {
    "256": "assets1/portraits/guardian_256.png",
    "512": "assets1/portraits/guardian_512.png"
+  },
+  "mizu": {
+   "256": "assets3/portraits/mizu_256.png",
+   "512": "assets3/portraits/mizu_512.png"
+  },
+  "hinoka": {
+   "256": "assets3/portraits/hinoka_256.png",
+   "512": "assets3/portraits/hinoka_512.png"
+  },
+  "kaede": {
+   "256": "assets3/portraits/kaede_256.png",
+   "512": "assets3/portraits/kaede_512.png"
+  },
+  "yuki": {
+   "256": "assets3/portraits/yuki_256.png",
+   "512": "assets3/portraits/yuki_512.png"
+  },
+  "ryuka": {
+   "256": "assets3/portraits/ryuka_256.png",
+   "512": "assets3/portraits/ryuka_512.png"
+  },
+  "tsukuyomi": {
+   "256": "assets3/portraits/tsukuyomi_256.png",
+   "512": "assets3/portraits/tsukuyomi_512.png"
   }
  },
  "ui": {
@@ -667,6 +1003,96 @@
    "src": "assets2/ui/reward_panel.png",
    "w": 1064,
    "h": 159
+  },
+  "class_all": {
+   "src": "assets3/ui/class_all.png",
+   "w": 128,
+   "h": 128
+  },
+  "class_w": {
+   "src": "assets3/ui/class_w.png",
+   "w": 128,
+   "h": 128
+  },
+  "class_a": {
+   "src": "assets3/ui/class_a.png",
+   "w": 128,
+   "h": 128
+  },
+  "class_t": {
+   "src": "assets3/ui/class_t.png",
+   "w": 128,
+   "h": 128
+  },
+  "class_m": {
+   "src": "assets3/ui/class_m.png",
+   "w": 128,
+   "h": 128
+  },
+  "class_h": {
+   "src": "assets3/ui/class_h.png",
+   "w": 128,
+   "h": 128
+  },
+  "pf_panel": {
+   "src": "assets3/ui/pf_panel.png",
+   "w": 512,
+   "h": 763
+  },
+  "pf_avframe": {
+   "src": "assets3/ui/pf_avframe.png",
+   "w": 320,
+   "h": 311
+  },
+  "pf_nameplate": {
+   "src": "assets3/ui/pf_nameplate.png",
+   "w": 520,
+   "h": 155
+  },
+  "pf_best": {
+   "src": "assets3/ui/pf_best.png",
+   "w": 300,
+   "h": 284
+  },
+  "pf_stage": {
+   "src": "assets3/ui/pf_stage.png",
+   "w": 720,
+   "h": 184
+  },
+  "snd_on": {
+   "src": "assets3/ui/snd_on.png",
+   "w": 128,
+   "h": 128
+  },
+  "snd_off": {
+   "src": "assets3/ui/snd_off.png",
+   "w": 128,
+   "h": 128
+  },
+  "mus_on": {
+   "src": "assets3/ui/mus_on.png",
+   "w": 128,
+   "h": 129
+  },
+  "mus_off": {
+   "src": "assets3/ui/mus_off.png",
+   "w": 128,
+   "h": 128
+  },
+  "ban_victory": {
+   "src": "assets3/ui/ban_victory.png",
+   "w": 760,
+   "h": 167
+  },
+  "ban_defeat": {
+   "src": "assets3/ui/ban_defeat.png",
+   "w": 760,
+   "h": 144
+  },
+  "ban_boss": {
+   "src": "assets3/ui/ban_boss.png",
+   "w": 760,
+   "h": 160
   }
  }
 }
