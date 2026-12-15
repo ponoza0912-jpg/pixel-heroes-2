@@ -45,7 +45,7 @@ const RUN={
     const u=Auth.user;if(!u)throw new FlowError('ยังไม่ได้เข้าสู่ระบบ','noauth');
     if(gameLoaded){if(loadedUid!==u.uid){location.reload();return}return}
     window.PH_SAVE_KEY='phero4_u_'+u.uid; // เซฟในเครื่องแยกตามผู้เล่น
-    await loadScript('js/game.js');
+    await loadScript('js/game.js');await loadScript('js/gameui.js');
     if(typeof startGame!=='function'||typeof loadSave!=='function')throw new FlowError('ไฟล์เกมโหลดแล้วแต่ทำงานไม่ครบ (ระบบเกมไม่พร้อม)','broken');
     gameLoaded=true;loadedUid=u.uid},
   async cloud(){
@@ -70,8 +70,8 @@ const RUN={
     for(let i=0;i<jobs.length;i++){spr(jobs[i][0],jobs[i][1]);frac=(i+1)/jobs.length;render();if(i%3===2)await frame()}},
   async begin(){
     const uid=Auth.user.uid;
-    $('loadRoot').classList.add('hidden');$('gameRoot').classList.remove('hidden');document.body.classList.remove('title-mode');
-    Title.hide();state='game';CloudSave.start(uid);startGame();
+    $('loadRoot').classList.add('hidden');document.body.classList.remove('title-mode');
+    state='game';CloudSave.start(uid);startGame();
     if(notes.length&&typeof toast==='function')toast('ℹ️ '+notes.join('<br>').slice(0,240))}
 };
 function showErr(e){

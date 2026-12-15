@@ -8,120 +8,159 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Press+Start+2P&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/title.css">
-<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/ui.css">
 <script>window.PHFB=new Promise(function(res,rej){window.__fbRes=res;window.__fbRej=rej});window.PHFB.catch(function(){});</script>
 </head>
 <body class="title-mode">
 
-<!-- TITLE SCREEN (ดีไซน์จาก Gemini: โลโก้ทอง ฉากหลังพิกเซล การ์ด Login/Register) -->
-<div id="titleRoot">
-  <canvas id="titleCanvas"></canvas>
-  <div class="t-vignette"></div>
+<div id="stage" data-scr="title">
+  <img id="bgImg" src="assets/bg.webp" alt="">
+  <div id="dim"></div>
+  <canvas id="sceneCanvas" width="1200" height="675"></canvas>
+  <canvas id="cv" width="1200" height="675"></canvas>
   <div id="startFlash"></div>
-  <header class="t-top">
-    <div id="acctChip" class="t-acct hidden"></div>
-    <div class="grp" style="margin-left:auto">
-      <button id="settingsBtn" class="t-sound" type="button" aria-label="ตั้งค่า">⚙️ <span>ตั้งค่า</span></button>
-      <button id="soundBtn" class="t-sound" type="button" aria-label="เปิดหรือปิดเสียง"><span id="soundIcon">🔇</span><span id="soundText">เสียง: ปิด</span></button>
-    </div>
-  </header>
-  <main class="t-main" id="titleUi">
-    <div class="t-head">
-      <div class="t-logo-row"><svg class="t-sword" viewBox="0 0 16 16" fill="none"><path d="M12 1h3v3l-7 7-2-2 6-8z" fill="#e2e8f0"/><path d="M13 2h1v1l-6 6-1-1 6-6z" fill="#ffffff"/><path d="M4 8l4 4-1 1-4-4 1-1z" fill="#f59e0b"/><path d="M2 12l2-2 2 2-2 2-2-2z" fill="#b45309"/><path d="M1 13h2v2H1v-2z" fill="#fde047"/></svg><h1 class="title-logo-3d">PIXEL HEROES</h1><svg class="t-sword flip" viewBox="0 0 16 16" fill="none"><path d="M12 1h3v3l-7 7-2-2 6-8z" fill="#e2e8f0"/><path d="M13 2h1v1l-6 6-1-1 6-6z" fill="#ffffff"/><path d="M4 8l4 4-1 1-4-4 1-1z" fill="#f59e0b"/><path d="M2 12l2-2 2 2-2 2-2-2z" fill="#b45309"/><path d="M1 13h2v2H1v-2z" fill="#fde047"/></svg></div>
-      <div class="t-sub"><span class="t-dia"></span><p>ANIME PIXEL RPG <b>·</b> 4v4 AUTO BATTLE</p><span class="t-dia r"></span></div>
-    </div>
-    <div class="t-center">
-      <!-- กำลังตรวจสอบสถานะ Firebase Auth -->
-      <div id="authChecking" class="a-checking"><span class="spin"></span><span id="authCheckText">กำลังตรวจสอบบัญชี...</span><button id="authRetryBtn" type="button" class="hidden">ลองใหม่</button></div>
 
-      <!-- ยังไม่ได้ Login: การ์ด Login / Register -->
-      <section id="authPanel" class="a-card hidden" aria-label="เข้าสู่ระบบหรือสร้างบัญชี"><span class="a-corner tl"></span><span class="a-corner tr"></span><span class="a-corner bl"></span><span class="a-corner br"></span>
-        <div class="a-tabs">
-          <button id="tabLoginBtn" type="button" class="a-tab on">เข้าสู่ระบบ (Login)</button>
-          <button id="tabRegisterBtn" type="button" class="a-tab">สร้างบัญชี (Register)</button>
-        </div>
-        <div class="a-body">
-          <div id="authStatusBox" class="a-status hidden" role="status" aria-live="polite"></div>
-          <button id="googleAuthBtn" type="button" class="a-btn a-google"><span id="googleBtnSpinner" class="a-spin-blue hidden"></span><svg id="googleBtnIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 19.9 7.4 23 12 23z"/></svg><span id="googleBtnText">Continue with Google</span></button>
-          <div class="a-div">หรือใช้ Email</div>
-          <form id="loginForm" class="a-form" novalidate>
-            <div><label class="a-label" for="loginEmail">อีเมล (Email)</label><div class="a-field"><span class="ic">✉</span><input id="loginEmail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="hero@pixelrealm.gg"></div></div>
-            <div><div class="a-row"><label class="a-label" for="loginPassword">รหัสผ่าน (Password)</label><button id="forgotLink" type="button" class="a-link">ลืมรหัสผ่าน?</button></div>
-              <div class="a-field"><span class="ic">🔑</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="a-eye" data-eye="loginPassword" aria-label="แสดงหรือซ่อนรหัสผ่าน">👁</button></div></div>
-            <label class="a-remember"><input id="rememberMe" type="checkbox" checked> จดจำการเข้าสู่ระบบบนอุปกรณ์นี้</label>
-            <button id="loginSubmitBtn" type="submit" class="a-btn a-gold"><span id="loginBtnSpinner" class="a-spin-dark hidden"></span><span id="loginBtnText">▶ เข้าสู่ระบบ</span></button>
-          </form>
-          <form id="registerForm" class="a-form hidden" novalidate>
-            <div><label class="a-label" for="regEmail">อีเมล (Email)</label><div class="a-field"><span class="ic">✉</span><input id="regEmail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="newplayer@pixelrealm.gg"></div></div>
-            <div><label class="a-label" for="regPassword">สร้างรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label><div class="a-field"><span class="ic">🔑</span><input id="regPassword" type="password" autocomplete="new-password" placeholder="ตั้งรหัสผ่าน"><button type="button" class="a-eye" data-eye="regPassword" aria-label="แสดงหรือซ่อนรหัสผ่าน">👁</button></div></div>
-            <div><label class="a-label" for="regConfirmPassword">ยืนยันรหัสผ่าน (Confirm Password)</label><div class="a-field"><span class="ic">🛡</span><input id="regConfirmPassword" type="password" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง"><button type="button" class="a-eye" data-eye="regConfirmPassword" aria-label="แสดงหรือซ่อนรหัสผ่านยืนยัน">👁</button></div></div>
-            <button id="registerSubmitBtn" type="submit" class="a-btn a-gold"><span id="registerBtnSpinner" class="a-spin-dark hidden"></span><span id="registerBtnText">⚔ สร้างบัญชีใหม่</span></button>
-          </form>
-          <p class="a-note">เซฟเกมของคุณจะถูกเก็บในบัญชีนี้ และเล่นต่อได้ทุกอุปกรณ์</p>
-        </div>
-      </section>
-
-      <!-- Login อยู่แล้ว: ปุ่มเริ่มเกม (ผ่านการตรวจบัญชีและโหลดเซฟก่อนเสมอ) -->
-      <div id="startPanel" class="t-low hidden">
-        <button id="startBtn" class="btn-start-game" type="button"><span class="pl">▶</span><span>เริ่มเกม</span></button>
-        <p class="t-hint">TAP TO START · กดเพื่อเข้าสู่สมรภูมิ</p>
-        <p class="t-note" id="startAcct"></p>
-      </div>
+  <!-- TITLE -->
+  <section id="scTitle" class="scr on">
+    <div id="acctChip" class="chip hidden"></div>
+    <div class="tr"><button id="soundBtn" class="rbtn snd" type="button" aria-label="เปิดหรือปิดเสียง"><span id="soundIcon">🔇</span><span id="soundText">เสียง: ปิด</span></button><button id="settingsBtn" class="rbtn gear" type="button" aria-label="ตั้งค่า"></button></div>
+    <div class="logo"><h1><span>PIXEL</span><span>HEROES</span></h1></div>
+    <div class="tact">
+      <button id="startBtn" class="lbtn gold" type="button"><span class="pl">▶</span>เริ่มเกม</button>
+      <div id="authBtns" class="row"><button id="btnReg" class="lbtn purple" type="button">สร้างบัญชี</button><button id="btnLog" class="lbtn blue" type="button">เข้าสู่ระบบ</button></div>
+      <p id="startAcct" class="tag">ออกผจญภัยไปกับเหล่าฮีโร่สุดแกร่ง!</p>
+      <div id="authChecking" class="chk"><span class="spin"></span><span id="authCheckText">กำลังตรวจสอบบัญชี...</span><button id="authRetryBtn" class="hidden" type="button">ลองใหม่</button></div>
     </div>
-  </main>
+  </section>
+
+  <!-- MAIN MENU -->
+  <section id="scMenu" class="scr">
+    <div class="mtop">
+      <div class="prof"><div class="av" id="mAv"></div><div><b id="mName">ผู้เล่น</b><small id="mBest">ด่านสูงสุด 1</small></div></div>
+      <div class="gbar"><b id="mGem">0</b></div>
+      <button id="bset" class="rbtn gear" type="button" aria-label="ตั้งค่า"></button>
+    </div>
+    <nav class="nav">
+      <button class="nb team" data-go="team" type="button"><span>จัดทีม</span></button>
+      <button class="nb bag" data-go="bag" type="button"><span>กระเป๋า</span></button>
+      <button class="nb gacha" data-go="gacha" type="button"><span>กาชา</span></button>
+      <button class="nb battle" data-go="battle" type="button"><span id="mFight">ต่อสู้</span></button>
+    </nav>
+  </section>
+
+  <!-- BATTLE -->
+  <section id="scBattle" class="scr">
+    <div class="bw"><img src="assets/ui/hex_swords_blue.png" alt=""><div><b id="bWave">WAVE 1</b><small id="bBoss" class="hidden">BOSS WAVE!</small></div></div>
+    <div class="btr"><button id="sp" class="rbtn ff" type="button" aria-label="ความเร็ว"></button><span class="spd" id="spdTx">x1</span><button id="pa" class="rbtn pause" type="button" aria-label="หยุด"></button><button id="bExit" class="rbtn xbtn" type="button" aria-label="ออก"></button></div>
+    <div id="team"></div>
+    <div class="auto">AUTO</div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="scTeam" class="scr">
+    <button class="rbtn xbtn back" data-back type="button" aria-label="กลับ"></button>
+    <div id="teamPanel" class="panel">
+      <div class="ptitle tt">จัดทีม</div>
+      <button class="tab tab1" id="tTab1" type="button">ทีม 1</button><button class="tab tab2" id="tTab2" type="button">ทีม 2</button><button class="tab tab3" id="tTab3" type="button">ทีม 3</button>
+      <button class="sl sl1" id="tSlot0" type="button"></button><button class="sl sl2" id="tSlot1" type="button"></button><button class="sl sl3" id="tSlot2" type="button"></button><button class="sl sl4" id="tSlot3" type="button"></button>
+      <button class="swap" id="tSwap" type="button" aria-label="สลับตำแหน่ง"></button>
+      <button class="ok" id="tOk" type="button" aria-label="ยืนยันจัดทีม"></button>
+    </div>
+    <div id="picker" class="hidden"><div class="pk"><h3><span id="pkT">เลือกตัวละคร</span><button class="rbtn xbtn" id="pkX" style="width:4.4cqw" type="button"></button></h3><div class="grid" id="pkGrid"></div><div class="btns"><button class="lbtn purple" id="pkRm" type="button">ถอดออก</button></div></div></div>
+  </section>
+
+  <!-- BAG -->
+  <section id="scBag" class="scr">
+    <button class="rbtn xbtn back" data-back type="button" aria-label="กลับ"></button>
+    <div id="bagPanel" class="panel">
+      <div class="ptitle bt">กระเป๋าตัวละคร</div>
+      <button class="flt f1 on" data-f="0" type="button"><i>▦</i>ทั้งหมด</button><button class="flt f2" data-f="1" type="button"><i>⚔️</i>สายสู้</button><button class="flt f3" data-f="2" type="button"><i>🔮</i>เวท</button><button class="flt f4" data-f="3" type="button"><i>💚</i>ซัพพอร์ต</button>
+      <div class="grid" id="bGrid"></div>
+      <div class="prev" id="bPrev"></div>
+      <div class="cov cov1"></div><div class="cov cov2"></div>
+      <div class="cap" id="bCap"></div>
+      <div class="lg"><b style="--c:#4aa8ff">R</b><b style="--c:#c68bff">SR</b><b style="--c:#ffc83a">SSR</b><b style="--c:#ff7ad0">SSR+</b></div>
+    </div>
+  </section>
+
+  <!-- GACHA -->
+  <section id="scGacha" class="scr">
+    <button class="rbtn xbtn back" data-back type="button" aria-label="กลับ"></button>
+    <div class="gwrap">
+      <div class="gt">✦ กาชา</div><div class="gbar"><b id="gGem">0</b></div>
+      <div class="gtab">อัญเชิญตัวละคร</div>
+      <div class="glist"><button class="lbtn purple" id="gIdx" type="button">📖 รายชื่อตัวละคร</button></div>
+      <div class="gfeat"><img class="art" id="gArt" alt=""><div class="tx"><h3>อัญเชิญตัวละคร</h3><p>ตัวละครระดับ SSR+ ที่หายากที่สุดรออยู่!</p><p class="rates">SSR+ 1.5% · SSR 8.5% · SR 30% · R 60%</p><p>ตัวซ้ำ = เพิ่มดาว (สูงสุด 5★) · สุ่มครบ 10 ครั้งการันตี SR ขึ้นไป</p></div></div>
+      <div class="pity" id="gPity"></div>
+      <div class="gbtns"><button class="lbtn blue" id="gP1" type="button"><span>1 ครั้ง</span><small>💎 100</small></button><button class="lbtn gold" id="gP10" type="button"><span>10 ครั้ง</span><small>💎 900</small></button></div>
+    </div>
+  </section>
+
+  <div id="mDetail" class="mdl"></div><div id="mResult" class="mdl"></div><div id="mIndex" class="mdl"></div>
+  <div id="uiToast"></div><div id="uiTut" class="hidden"></div>
 </div>
 
-<!-- ลืมรหัสผ่าน -->
+<!-- โมดัลระดับหน้าจอ: Login / ลืมรหัสผ่าน / ตั้งค่า / กล่องข้อความ -->
+<div id="authModal" class="a-modal hidden">
+  <section id="authPanel" class="a-card" aria-label="เข้าสู่ระบบหรือสร้างบัญชี"><span class="a-corner tl"></span><span class="a-corner tr"></span><span class="a-corner bl"></span><span class="a-corner br"></span>
+    <div class="a-tabs"><button id="tabLoginBtn" type="button" class="a-tab on">เข้าสู่ระบบ (Login)</button><button id="tabRegisterBtn" type="button" class="a-tab">สร้างบัญชี (Register)</button></div>
+    <div class="a-body">
+      <button id="authClose" type="button" class="a-close" style="float:right;margin:-.2rem 0 .5rem .5rem">✕ ปิด</button>
+      <div id="authStatusBox" class="a-status hidden" role="status" aria-live="polite" style="clear:both"></div>
+      <form id="loginForm" class="a-form" novalidate>
+        <div><label class="a-label" for="loginEmail">อีเมล (Email)</label><div class="a-field"><span class="ic">✉</span><input id="loginEmail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="hero@pixelrealm.gg"></div></div>
+        <div><div class="a-row"><label class="a-label" for="loginPassword">รหัสผ่าน (Password)</label><button id="forgotLink" type="button" class="a-link">ลืมรหัสผ่าน?</button></div><div class="a-field"><span class="ic">🔑</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="a-eye" data-eye="loginPassword" aria-label="แสดงหรือซ่อนรหัสผ่าน">👁</button></div></div>
+        <label class="a-remember"><input id="rememberMe" type="checkbox" checked> จดจำการเข้าสู่ระบบบนอุปกรณ์นี้</label>
+        <button id="loginSubmitBtn" type="submit" class="a-btn a-gold"><span id="loginBtnSpinner" class="a-spin-dark hidden"></span><span id="loginBtnText">▶ เข้าสู่ระบบ</span></button>
+      </form>
+      <form id="registerForm" class="a-form hidden" novalidate>
+        <div><label class="a-label" for="regEmail">อีเมล (Email)</label><div class="a-field"><span class="ic">✉</span><input id="regEmail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="newplayer@pixelrealm.gg"></div></div>
+        <div><label class="a-label" for="regPassword">สร้างรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label><div class="a-field"><span class="ic">🔑</span><input id="regPassword" type="password" autocomplete="new-password" placeholder="ตั้งรหัสผ่าน"><button type="button" class="a-eye" data-eye="regPassword" aria-label="แสดงหรือซ่อนรหัสผ่าน">👁</button></div></div>
+        <div><label class="a-label" for="regConfirmPassword">ยืนยันรหัสผ่าน (Confirm Password)</label><div class="a-field"><span class="ic">🛡</span><input id="regConfirmPassword" type="password" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง"><button type="button" class="a-eye" data-eye="regConfirmPassword" aria-label="แสดงหรือซ่อนรหัสผ่านยืนยัน">👁</button></div></div>
+        <button id="registerSubmitBtn" type="submit" class="a-btn a-gold"><span id="registerBtnSpinner" class="a-spin-dark hidden"></span><span id="registerBtnText">⚔ สร้างบัญชีใหม่</span></button>
+      </form>
+      <p class="a-note">เซฟเกมของคุณจะถูกเก็บในบัญชีนี้ และเล่นต่อได้ทุกอุปกรณ์</p>
+    </div>
+  </section>
+</div>
+
 <div id="forgotModal" class="a-modal hidden"><div class="a-card"><span class="a-corner tl"></span><span class="a-corner tr"></span><span class="a-corner bl"></span><span class="a-corner br"></span>
   <div class="a-mhead"><h2>รีเซ็ตรหัสผ่าน (Reset Password)</h2><button id="forgotClose" type="button" class="a-close">✕ ปิด</button></div>
   <p>กรอกอีเมลที่ใช้ลงทะเบียน ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้</p>
   <div id="forgotStatusBox" class="a-status hidden" role="status" aria-live="polite"></div>
-  <form id="forgotForm" class="a-form" novalidate>
-    <div class="a-field"><span class="ic">✉</span><input id="forgotEmail" type="email" autocomplete="email" autocapitalize="off" placeholder="hero@pixelrealm.gg"></div>
-    <button id="forgotSubmitBtn" type="submit" class="a-btn a-gold"><span id="forgotBtnSpinner" class="a-spin-dark hidden"></span><span id="forgotBtnText">ส่งลิงก์รีเซ็ตรหัสผ่าน</span></button>
-  </form>
+  <form id="forgotForm" class="a-form" novalidate><div class="a-field"><span class="ic">✉</span><input id="forgotEmail" type="email" autocomplete="email" autocapitalize="off" placeholder="hero@pixelrealm.gg"></div>
+  <button id="forgotSubmitBtn" type="submit" class="a-btn a-gold"><span id="forgotBtnSpinner" class="a-spin-dark hidden"></span><span id="forgotBtnText">ส่งลิงก์รีเซ็ตรหัสผ่าน</span></button></form>
 </div></div>
 
-<!-- ตั้งค่า (ใช้ได้ทั้งหน้า Title และในเกม) -->
 <div id="settingsModal" class="a-modal hidden"><div class="a-card"><span class="a-corner tl"></span><span class="a-corner tr"></span><span class="a-corner bl"></span><span class="a-corner br"></span>
   <div class="a-mhead"><h2>⚙️ ตั้งค่า</h2><button id="setClose" type="button" class="a-close">✕ ปิด</button></div>
-  <div class="a-set">
-    <div class="row"><span>บัญชี</span><b id="setAcct">ยังไม่ได้เข้าสู่ระบบ</b></div>
-    <div class="row"><span>Cloud Save</span><b id="setCloud">-</b></div>
-    <button id="setSound" type="button" class="big">เสียง: ปิด</button>
-    <button id="setBackup" type="button" class="big hidden">🧰 สำรอง / ย้ายข้อมูลเซฟ</button>
-    <button id="setLogout" type="button" class="big danger hidden">🚪 ออกจากระบบ</button>
-  </div>
+  <div class="a-set"><div class="row"><span>บัญชี</span><b id="setAcct">ยังไม่ได้เข้าสู่ระบบ</b></div><div class="row"><span>Cloud Save</span><b id="setCloud">-</b></div>
+  <button id="setSound" type="button" class="big">เสียง: ปิด</button><button id="setLogout" type="button" class="big danger hidden">🚪 ออกจากระบบ</button></div>
 </div></div>
 
-<!-- กล่องข้อความ/ตัวเลือก (ความขัดแย้งของเซฟ ฯลฯ) -->
 <div id="dlg" class="a-modal hidden"><div class="a-card"><span class="a-corner tl"></span><span class="a-corner tr"></span><span class="a-corner bl"></span><span class="a-corner br"></span><h2 id="dlgTitle"></h2><div id="dlgBody" style="font-size:.85rem;line-height:1.6;color:#e2e8f0"></div><div id="dlgBtns"></div></div></div>
 
-<!-- ENTERING BATTLE (Progress Bar เชื่อมกับขั้นตอนโหลดจริง) -->
 <div id="loadRoot" class="hidden">
-  <div class="l-icon">⚔️</div>
-  <h2 class="l-title">ENTERING BATTLE...</h2>
-  <p id="lStatus">กำลังเข้าสู่เกม...</p>
-  <div class="l-bar"><div id="lFill"></div></div>
-  <p id="lPct">0%</p>
-  <ul id="lSteps"></ul>
+  <div class="l-icon">⚔️</div><h2 class="l-title">ENTERING BATTLE...</h2><p id="lStatus">กำลังเข้าสู่เกม...</p>
+  <div class="l-bar"><div id="lFill"></div></div><p id="lPct">0%</p><ul id="lSteps"></ul>
   <div id="lErr" class="hidden"><p id="lErrMsg"></p><div id="lErrBtns"></div></div>
 </div>
+<div id="rotate" class="show"><span>📱 หมุนจอเป็นแนวนอนเพื่อภาพที่ใหญ่ขึ้น</span><button id="rotX" type="button">ปิด</button></div>
 
-<!-- GAME SCREEN (เกมเดิม) -->
-<div id="gameRoot" class="hidden">
+<!-- ระบบจัดการเซฟเดิม (ซ่อนจากหน้าเกม ยังทำงานเบื้องหลัง) -->
+<div id="legacy" style="display:none" aria-hidden="true">
 
 
 <div id="app">
-<div id="stage"><canvas id="cv" width="800" height="400"></canvas>
+<div>
 <div class="hud"><div class="box">💎 <span id="gem">0</span></div>
 <div class="box" style="text-align:center">WAVE <span id="wv">1</span><br><small id="bw" style="color:#f66"></small><br><small>BEST <span id="best">1</span></small></div>
-<div style="display:flex;flex-direction:column;gap:4px"><button class="btn" id="pa">หยุด</button><button class="btn" id="sp">เร็ว 1x</button></div></div></div>
+<div style="display:flex;flex-direction:column;gap:4px"></div></div></div>
 <div class="asv" id="asv">✅ บันทึกอัตโนมัติเปิดอยู่</div>
 <div class="asv" id="cloudst">☁️ คลาวด์: ยังไม่เชื่อมต่อ</div>
 <div id="svwarn"></div>
-<div id="bar"><button class="btn g" id="bh">🎒 กระเป๋า</button><button class="btn y" id="bs">✨ สุ่มตัวละคร</button><button class="btn" id="bv">🧰 สำรองข้อมูล</button><button class="btn" id="bset" style="margin-left:auto">⚙️ ตั้งค่า</button><button class="btn" id="bout">🏠 หน้าแรก</button><button class="btn" id="br" style="display:none">รีเซ็ต</button></div>
-<div id="team"></div></div>
+<div id="bar"><button class="btn g" id="bh">🎒 กระเป๋า</button><button class="btn y" id="bs">✨ สุ่มตัวละคร</button><button class="btn" id="bv">🧰 สำรองข้อมูล</button><button class="btn" id="bout">🏠 หน้าแรก</button><button class="btn" id="br" style="display:none">รีเซ็ต</button></div>
+</div>
 <div class="modal" id="mh"><div class="pan"><b>🎒 กระเป๋า - แตะตัวละครเพื่อใส่/ถอดทีม (สูงสุด 4)</b><div id="slots" style="display:flex;gap:6px;margin:8px 0"></div><div class="grid" id="hg"></div><button class="btn" onclick="cl('mh')">ปิด</button></div></div>
 <div class="modal" id="ms"><div class="pan"><b>ตู้กาชา 💎 <span id="gem2"></span></b>
 <div style="margin:8px 0">⭐ ตัวละครในตู้ (แตะเพื่อดูรายละเอียด)</div><div id="show" class="grid"></div><p id="pity" style="line-height:1.8"></p>
@@ -140,8 +179,8 @@
 <button class="btn big" id="svnew" style="display:none;background:#8a2a2a">เริ่มเซฟใหม่ (เซฟเดิมอ่านไม่ได้)</button>
 <button class="btn big" id="svcl">ปิด</button></div></div>
 <div class="modal" id="mc" style="z-index:16"><div class="pan" id="mcp" style="max-width:440px"></div></div>
-<div id="tut"></div>
-<div id="toast"></div>
+
+
 
 
 
@@ -153,6 +192,6 @@
 <script src="js/cloudsave.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/flow.js"></script>
-<script>Title.init();Title.show();Auth.boot();</script>
+<script>Title.init();Title.show();Auth.boot();document.getElementById('rotX').onclick=function(){document.getElementById('rotate').classList.remove('show')};</script>
 </body>
 </html>

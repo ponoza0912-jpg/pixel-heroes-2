@@ -7,7 +7,7 @@
 index.html                หน้าเดียว: Title/Login/Register, Settings, Loading, เกม
 css/title.css             สไตล์ Title/การ์ด Login/โมดัล (ไม่พึ่ง Tailwind CDN)   css/game.css  สไตล์เกมเดิม
 js/firebase-adapter.js    ตัวเชื่อม Firebase Modular SDK 10.14.1 (โหลดจาก CDN ของ Google) — มี Firebase Config ของโปรเจกต์
-js/auth.js                Authentication Manager + UI (Google, Email/Password, Forgot, Logout, Remember)
+js/auth.js                Authentication Manager + UI (Email/Password, Forgot, Logout, Remember — ไม่มี Google Login)
 js/cloudsave.js           Cloud Save Manager (Firestore: players/{uid}/saves/main)
 js/flow.js                ตัวควบคุมสถานะ TITLE → LOADING → GAME (Progress Bar = ขั้นตอนจริง)
 js/title.js               ฉากหลังพิกเซล + เสียง      js/sprites.js  ข้อมูลตัวละคร/ตัววาดสไปรต์
@@ -17,7 +17,7 @@ tests/                    สคริปต์ทดสอบ + SDK จำล�
 ```
 
 ## สิ่งที่ต้องตั้งค่าใน Firebase Console (โปรเจกต์ pixel-heroes-ace94) — ทำครั้งเดียว
-1. **Authentication → Sign-in method** เปิด **Email/Password** และ **Google** (Google ต้องใส่ Support email)
+1. **Authentication → Sign-in method** เปิดเฉพาะ **Email/Password**
    - ไม่เปิด Anonymous / Facebook
 2. **Authentication → Settings → Authorized domains** เพิ่มโดเมนที่ใช้เล่นจริง เช่น `ชื่อผู้ใช้.github.io` (และ `localhost` ถ้าทดสอบในเครื่อง)
    - ถ้าไม่เพิ่ม Google Login จะขึ้น `auth/unauthorized-domain`
@@ -46,8 +46,14 @@ tests/                    สคริปต์ทดสอบ + SDK จำล�
 - ระบบ สำรอง/ย้ายข้อมูล (Export/Import รหัสเซฟ และไฟล์ JSON) ยังอยู่ครบ (เมนู ⚙️ ตั้งค่า → 🧰)
 
 ## ข้อจำกัดที่ต้องรู้
-- Google Login ใช้ popup: เบราว์เซอร์ในแอป (เช่น Facebook/LINE in-app browser) หรือที่บล็อก popup อาจใช้ไม่ได้ ให้เปิดด้วย Chrome/Safari
 - การส่งขึ้นคลาวด์ตอนปิดแท็บ "ทำเต็มที่เท่าที่เบราว์เซอร์อนุญาต" ถ้าส่งไม่ทัน ข้อมูลยังอยู่ในเครื่องและจะส่งต่อเมื่อเข้าเกมครั้งถัดไป
 - เกมเดิมไม่มี Gold / Level-EXP ผู้เล่น / ไอเทม / อุปกรณ์ / ภารกิจ จึงไม่มีให้เซฟ (เซฟประกอบด้วย gems, best, wave, own, team, pity, tut)
 - ปุ่ม "รีเซ็ต" เดิมถูกซ่อน เพื่อกันล้างเซฟบนคลาวด์โดยไม่ตั้งใจ
 - ไม่ได้เปิด Firebase Analytics (ไม่จำเป็นกับระบบนี้)
+
+
+## UI ใหม่ (ธีมวัดญี่ปุ่นกลางคืน, 16:9)
+- ไฟล์: css/ui.css, js/gameui.js, assets/bg.webp, assets/ui/*  (หน้า Title / เมนู / ต่อสู้ / จัดทีม 3 ทีม×4 / กระเป๋า / กาชา)
+- ทีมเก็บใน save เป็น `teams` + `activeTeam` (ฟิลด์ `team` ยังเป็นทีมที่ใช้งานอยู่เพื่อความเข้ากันได้)
+- **ต้อง Publish firestore.rules ใหม่** ใน Firebase Console (เพิ่มการรองรับ `teams`)
+- tests/ ยังเป็นชุดเก่า (อ้างอิง DOM เดิม) — ยังไม่ได้ปรับให้ตรงกับ UI ใหม่

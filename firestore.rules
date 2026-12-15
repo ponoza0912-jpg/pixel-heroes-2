@@ -18,6 +18,7 @@ service cloud.firestore {
                   && request.resource.data.saveData.own is map
                   && request.resource.data.saveData.team is list
                   && request.resource.data.saveData.team.size() <= 4
+                  && (!('teams' in request.resource.data.saveData) || request.resource.data.saveData.teams is map)
                   && request.resource.data.updatedAt == request.time;
 
       allow delete: if false;

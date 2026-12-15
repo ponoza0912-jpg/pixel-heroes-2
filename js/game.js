@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id),cl=id=>{$(id).classList.remove('on');if(
 let S,SAVE_LOCK=false,LOADMSG='';const SV=window.PH_SAVE_KEY||'phero4'; // เซฟในเครื่องแยกตามผู้เล่น (phero4_u_<uid>) · เซฟเดิม 'phero4' ไม่ถูกแตะ
 let LOCKWHY='',LOCKKIND='',lastRaw=null,lastJson=null,lastSavedAt=null,saveFail=0,ALLOW_EMPTY=false;
 let ACTIVE=false; // เกมเริ่มทำงาน/บันทึกได้หลังเข้าสู่ระบบและโหลดเซฟแล้วเท่านั้น (startGame)
-function fresh(){return{gems:200,best:1,wave:1,own:{},team:[null,null,null,null],pity:0,tut:0}}
+function fresh(){const e=()=>[null,null,null,null];return{gems:200,best:1,wave:1,own:{},team:e(),teams:{"1":e(),"2":e(),"3":e()},activeTeam:1,pity:0,tut:0}}
 // ===== Save Manager: core (encode / validate / migrate) =====
 const canon=o=>Array.isArray(o)?'['+o.map(canon).join(',')+']':o&&typeof o=='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}':JSON.stringify(o);
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')};
@@ -42,6 +42,14 @@ if(seen[id]){if(strict)bad('team (ซ้ำ)');w.push('ทีมมีตัว�
 if(!CH[id]){w.push('ตัวละคร id '+id+' เกมนี้ยังไม่รู้จัก เก็บไว้ในคลังแต่ไม่ใส่ทีม');return null}return id});
 r.gems=num('gems',0,1e9,D.gems);r.wave=num('wave',1,99999,1);r.best=num('best',1,99999,1);
 if(r.best<r.wave){r.best=r.wave;w.push('best ต่ำกว่า wave ปรับให้เท่ากัน')}
+{const e=()=>[null,null,null,null],ok=id=>typeof id=='number'&&Number.isInteger(id)&&(id+'') in own&&CH[id];
+const clean=arr=>{if(!Array.isArray(arr))return e();const seen={};return arr.concat(e()).slice(0,4).map(id=>(ok(id)&&!seen[id]&&(seen[id]=1))?id:null)};
+if(o.teams!==undefined&&(typeof o.teams!='object'||o.teams===null||Array.isArray(o.teams))){if(strict)bad('teams');w.push('ข้อมูลทีม (teams) เสีย');fixed.push('teams')}
+const rt=(o.teams&&typeof o.teams=='object'&&!Array.isArray(o.teams))?o.teams:null,T={};
+for(const k of['1','2','3'])T[k]=rt?clean(rt[k]):e();
+let at=(Number.isInteger(o.activeTeam)&&o.activeTeam>=1&&o.activeTeam<=3)?o.activeTeam:1;
+if(!rt)T['1']=team.slice();else if(!rt[String(at)])T[String(at)]=team.slice();
+r.teams=T;r.activeTeam=at;team=T[String(at)].slice()}
 r.own=own;r.team=team;r.pity=num('pity',0,59,0);
 r.tut=o.tut===undefined?(Object.keys(own).length?3:0):num('tut',0,3,0);
 return{data:r,warns:w,fixed,changed:canon(r)!==canon(o)}
@@ -126,7 +134,7 @@ function hud(){$('bh').style.display=Object.keys(S.own).length?'':'none';$('gem'
 // ---------- battle ----------
 const cv=$('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
 let BF=[],PT=[],DQ=[],SH=0,FL=0,U=[],FX=[],TX=[],spd=1,pause=false,T=0,lock=0;
-const PX=[270,215,160,105],PY=[320,280,330,290];
+const PX=[330,255,180,105],PY=[392,364,414,380];
 function mkEnemy(c,boss,w){const bs=RB[c.role],hp=bs[0]*.85*Math.pow(1.13,w-1)*(boss?8:1),at=bs[1]*.75*Math.pow(1.1,w-1)*(boss?1.6:1);
 return{d:c,side:1,hp,mh:hp,atk:at,spd:bs[2]*(boss?.7:.85),cd:Math.random(),n:0,boss,sc:boss?8:4,fade:1,ox:0}}
 function startWave(){FX=[];TX=[];BF=[];PT=[];DQ=[];U=[];if(!S.team.some(x=>x!=null)){hud();draw_team();return}
@@ -134,7 +142,7 @@ S.team.forEach((id,i)=>{if(id==null)return;const c=CH[id],s=stat(c,S.own[id]);U.
 const b=S.wave%5==0,w=S.wave,pl=CH.slice().sort(()=>Math.random()-.5);
 if(b){const bc=pl.find(c=>c.r=='SSR'||c.r=='SSRP')||pl[0],rest=pl.filter(c=>c!=bc),bo=mkEnemy(bc,1,w);bo.slot=0;U.push(bo);for(let i=0;i<2;i++){const e=mkEnemy(rest[i],0,w);e.slot=i+2;U.push(e)}}
 else for(let i=0;i<Math.min(4,w);i++){const e=mkEnemy(pl[i],0,w);e.slot=i;U.push(e)}
-U.forEach(u=>{if(u.side==0){u.x=PX[u.slot];u.y=PY[u.slot]}else{u.x=800-PX[u.slot]-(u.boss?-40:0);u.y=u.boss?330:PY[u.slot]}});
+U.forEach(u=>{if(u.side==0){u.x=PX[u.slot];u.y=PY[u.slot]}else{u.x=800-PX[u.slot]-(u.boss?-40:0);u.y=u.boss?398:PY[u.slot]}});
 hud();draw_team();lock=0}
 function say(x,y,t,col){TX.push({x,y,t,s:t,col,a:1})}
 function hit(u,t,m){if(t.hp<=0)return;const d=Math.max(1,Math.round(u.atk*m*(.9+Math.random()*.2)));t.hp-=d;t.fl=.15;say(t.x,t.y-t.sc*18-10,d,t.side?'#fff':'#f66');

@@ -27,9 +27,7 @@ window.PHDialog={choose:dlg};
 /* ---------- แสดงสถานะ ---------- */
 function showStatus(id,type,msg){const b=$(id);b.className='a-status '+type;b.textContent=msg}
 function hideStatus(id){$(id).className='a-status hidden'}
-function setBusy(on,which){busy=on;['googleAuthBtn','loginSubmitBtn','registerSubmitBtn','tabLoginBtn','tabRegisterBtn','forgotLink'].forEach(id=>{$(id).disabled=on});
-  $('googleBtnSpinner').classList.toggle('hidden',!(on&&which==='google'));$('googleBtnIcon').classList.toggle('hidden',on&&which==='google');
-  $('googleBtnText').textContent=on&&which==='google'?'กำลังเชื่อมต่อ Google...':'Continue with Google';
+function setBusy(on,which){busy=on;['loginSubmitBtn','registerSubmitBtn','tabLoginBtn','tabRegisterBtn','forgotLink'].forEach(id=>{$(id).disabled=on});
   $('loginBtnSpinner').classList.toggle('hidden',!(on&&which==='login'));$('loginBtnText').textContent=on&&which==='login'?'กำลังตรวจสอบ...':'▶ เข้าสู่ระบบ';
   $('registerBtnSpinner').classList.toggle('hidden',!(on&&which==='register'));$('registerBtnText').textContent=on&&which==='register'?'กำลังสร้างบัญชี...':'⚔ สร้างบัญชีใหม่'}
 function switchTab(t){if(busy||tab===t)return;tab=t;hideStatus('authStatusBox');
@@ -38,14 +36,16 @@ function switchTab(t){if(busy||tab===t)return;tab=t;hideStatus('authStatusBox');
 /* ---------- แสดงผลตามสถานะ Auth ---------- */
 function render(extra){
   $('authChecking').classList.toggle('hidden',!(state==='checking'||state==='error'));
-  $('authPanel').classList.toggle('hidden',state!=='out');
-  $('startPanel').classList.toggle('hidden',state!=='in');
   $('authRetryBtn').classList.toggle('hidden',state!=='error');
   document.querySelector('#authChecking .spin').classList.toggle('hidden',state==='error');
   if(state==='checking')$('authCheckText').textContent='กำลังตรวจสอบบัญชี...';
   if(state==='error')$('authCheckText').textContent=extra||'ตรวจสอบสถานะบัญชีไม่สำเร็จ';
+  $('authBtns').classList.toggle('hidden',state!=='out');
+  $('startBtn').disabled=(state==='checking'||state==='error');
   const chip=$('acctChip');chip.classList.toggle('hidden',!user);chip.textContent=user?'👤 '+label(user):'';
-  $('startAcct').textContent=user?'บัญชี: '+label(user):''}
+  $('startAcct').textContent=user?'บัญชี: '+label(user):'ออกผจญภัยไปกับเหล่าฮีโร่สุดแกร่ง!'}
+function openAuth(t){hideStatus('authStatusBox');$('authModal').classList.remove('hidden');tab='';switchTab(t||'login')}
+function closeAuth(){$('authModal').classList.add('hidden')}
 function onAuthState(u,err){
   clearTimeout(bootTimer);
   if(err){state='error';user=null;render('ตรวจสอบสถานะบัญชีไม่สำเร็จ ('+(err.code||'unknown')+')');return}
@@ -56,14 +56,8 @@ function onAuthState(u,err){
   if(was&&window.GameFlow&&GameFlow.state==='game')sessionLost()}
 function sessionLost(){
   dlg({title:'ออกจากระบบแล้ว',html:'<p>เซสชันของคุณสิ้นสุดแล้ว ข้อมูลที่ยังไม่ได้ส่งขึ้นคลาวด์ถูกเก็บไว้ในเครื่องนี้ และจะส่งให้เมื่อเข้าสู่ระบบบัญชีเดิมอีกครั้ง</p>',buttons:[{v:1,label:'กลับหน้า Title'}]}).then(()=>{if(window.CloudSave)CloudSave.stop();location.reload()})}
-function promptLogin(){state==='out'?(showStatus('authStatusBox','error','กรุณาเข้าสู่ระบบก่อนเริ่มเกม')):0}
-/* ---------- การกระทำของปุ่ม ---------- */
-async function afterSignIn(u){user=u;state='in';render();showStatus('authStatusBox','ok','เข้าสู่ระบบสำเร็จ กำลังโหลดเซฟ...');if(window.GameFlow)GameFlow.start()}
-async function doGoogle(){
-  if(busy||!FB)return;setBusy(true,'google');showStatus('authStatusBox','loading','กำลังเปิดหน้าต่าง Google Sign-In...');
-  try{await FB.setRemember($('rememberMe').checked);const u=await FB.signInGoogle();await afterSignIn(u)}
-  catch(e){showStatus('authStatusBox','error',errText(e))}
-  finally{setBusy(false)}}
+function promptLogin(){if(state==='out')openAuth('login')}
+async function afterSignIn(u){user=u;state='in';render();closeAuth();if(window.GameFlow)GameFlow.start()}
 async function doLogin(ev){
   ev.preventDefault();if(busy||!FB)return;
   const email=$('loginEmail').value.trim(),pw=$('loginPassword').value;
@@ -98,7 +92,6 @@ async function doForgot(ev){
 function openSettings(){
   $('setAcct').textContent=user?label(user):'ยังไม่ได้เข้าสู่ระบบ';
   $('setCloud').textContent=(window.GameFlow&&GameFlow.state==='game')?($('cloudst').textContent.replace(/^[^\s]+\s/,'')):'-';
-  $('setBackup').classList.toggle('hidden',!(window.GameFlow&&GameFlow.state==='game'));
   $('setLogout').classList.toggle('hidden',!user);
   if(window.Title)Title.paintSound();
   $('settingsModal').classList.remove('hidden')}
@@ -118,14 +111,13 @@ let wired=false;
 function wire(){
   if(wired)return;wired=true;
   $('tabLoginBtn').addEventListener('click',()=>switchTab('login'));$('tabRegisterBtn').addEventListener('click',()=>switchTab('register'));
-  $('googleAuthBtn').addEventListener('click',doGoogle);$('loginForm').addEventListener('submit',doLogin);$('registerForm').addEventListener('submit',doRegister);
+  $('btnReg').addEventListener('click',()=>openAuth('register'));$('btnLog').addEventListener('click',()=>openAuth('login'));$('authClose').addEventListener('click',closeAuth);$('loginForm').addEventListener('submit',doLogin);$('registerForm').addEventListener('submit',doRegister);
   $('forgotLink').addEventListener('click',openForgot);$('forgotClose').addEventListener('click',closeForgot);$('forgotForm').addEventListener('submit',doForgot);
   document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.eye);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'👁':'🙈'}));
   $('settingsBtn').addEventListener('click',openSettings);$('bset').addEventListener('click',openSettings);$('setClose').addEventListener('click',closeSettings);
   $('setSound').addEventListener('click',()=>Title.toggleSound());$('setLogout').addEventListener('click',logout);
-  $('setBackup').addEventListener('click',()=>{closeSettings();$('bv').click()});
   $('authRetryBtn').addEventListener('click',boot);
-  addEventListener('keydown',e=>{if(e.key==='Escape'){closeForgot();closeSettings()}})}
+  addEventListener('keydown',e=>{if(e.key==='Escape'){closeForgot();closeSettings();closeAuth()}})}
 async function boot(){
   wire();state='checking';render();
   try{FB=await window.PHFB;window.__FB=FB}catch(e){state='error';render('โหลดระบบ Firebase ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกด "ลองใหม่"');return}
