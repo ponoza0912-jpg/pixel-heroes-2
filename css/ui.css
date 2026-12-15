@@ -288,3 +288,59 @@ button{font-family:inherit}
 #bagPanel .prev .up .upb{width:56cqw}
 #bagPanel .prev>p.bempty,#bagPanel .prev:not(:has(.big)){display:block;text-align:center}
 #bagPanel .cap{padding-left:5cqw}#bagPanel .lg{padding-right:4cqw}
+/* ===== กระเป๋า: ลดขนาด UI ให้พื้นที่รายการตัวละครใหญ่ขึ้น (5.8) ===== */
+#bagPanel{border-width:12cqw 5cqw 9cqw;border-image-width:12cqw 5cqw 9cqw;top:calc(var(--sat) + 12cqw);bottom:calc(var(--sab) + 1.5cqw);left:calc(var(--sal) + 1.5cqw);right:calc(var(--sar) + 1.5cqw);gap:1.4cqw;
+  grid-template-rows:auto auto auto minmax(36cqh,1fr) auto auto}
+#bagPanel[data-tab=i]{grid-template-rows:auto auto minmax(36cqh,1fr) auto auto}
+#bagPanel .ptitle{font-size:max(14px,4.6cqw);margin-top:-2cqw}
+#bagPanel .btabs{padding:0 5cqw;gap:2.4cqw;margin-bottom:2.6cqw}
+#bagPanel .btab span{font-size:max(9px,2.4cqw);margin-top:.2cqw}
+#bagPanel .flt{min-height:0;flex-direction:row;gap:.8cqw;padding:1.2cqw .4cqw;font-size:max(9px,2.5cqw);border-radius:2cqw}
+#bagPanel .flt i{font-size:3.4cqw}
+#bagPanel .grid{grid-template-columns:repeat(4,1fr);gap:1.8cqw}
+#bagPanel[data-tab=s] .grid{grid-template-columns:repeat(5,1fr)}
+#bagPanel .grid .cc .nm{font-size:max(9px,2.5cqw)}#bagPanel .grid .cc .st{font-size:max(8px,2.1cqw)}
+#bagPanel .grid .cc .rb,#bagPanel .grid .cc .mk{width:4.6cqw;height:4.6cqw;font-size:2.6cqw}
+#bagPanel .prev{grid-template-columns:17cqw 1fr;padding:1.4cqw 2cqw;row-gap:.2cqw;max-height:40cqh;overflow:auto}
+#bagPanel .prev .big{width:17cqw;height:17cqw}
+#bagPanel .prev h4{font-size:max(12px,3.8cqw)}#bagPanel .prev .rr{font-size:max(10px,2.8cqw)}#bagPanel .prev .stars img{width:4.2cqw}
+#bagPanel .prev .stt{font-size:max(9px,2.4cqw)}
+#bagPanel .prev .up{gap:.8cqw;margin-top:.4cqw}
+#bagPanel .prev .up .bar,#bagPanel .prev .up .bar i::before{width:62cqw}
+#bagPanel .prev .up .bar span{font-size:max(9px,2.6cqw)}
+#bagPanel .prev .up .upb{width:44cqw}#bagPanel .prev .up .upb span{font-size:max(10px,2.8cqw)}
+#bagPanel .prev .sk{font-size:max(9px,2.4cqw);max-height:9.5cqw;padding:.8cqw 1.6cqw}
+#bagPanel .cap{font-size:max(10px,3cqw)}#bagPanel .lg{font-size:max(8px,2.2cqw)}
+.shc .puz{width:7cqw;left:-1.6cqw;top:-1.6cqw}.shc .cnt{font-size:max(9px,2.8cqw);bottom:calc(5.4cqw + 1.6cqw);right:1.4cqw}.shc .pg{font-size:max(8px,2.2cqw)}
+#bagPanel[data-tab=s] .grid{grid-template-columns:repeat(4,1fr)}
+/* ===== เลเวล ===== */
+.cc .lvb{position:absolute;left:1cqw;top:calc(1cqw + 6.4cqw);font-style:normal;font-weight:900;font-size:max(8px,2.2cqw);color:#fff;background:linear-gradient(#3a8bff,#1d4fc4);border:.3cqw solid #bfe0ff;border-radius:1.2cqw;padding:0 1cqw;line-height:1.5;z-index:2;text-shadow:0 .2cqw .3cqw #000}
+#bagPanel .grid .cc .lvb{top:5.8cqw;font-size:max(8px,2cqw)}
+#bagPanel .prev{grid-template-areas:"img name" "img rr" "img stars" "img lvx" "stt stt" "up up" "sk sk"}
+#bagPanel .prev .stt{grid-area:stt;text-align:center}
+.prev .lvx{grid-area:lvx;display:flex;align-items:center;gap:1.2cqw;min-width:0}
+.prev .lvx b{font-weight:900;font-size:max(10px,2.8cqw);color:#9fd0ff;white-space:nowrap}
+.prev .lvx .xb{flex:1;height:1.8cqw;background:#170c44;border:.3cqw solid #3a6fd8;border-radius:1cqw;overflow:hidden}.prev .lvx .xb i{display:block;height:100%;background:linear-gradient(90deg,#3a8bff,#7fe0ff)}
+.prev .lvx small{font-size:max(8px,2.2cqw);color:#cdbbff;white-space:nowrap}
+.prev .sk .ms{font-size:.95em;color:#a99bd8;margin-top:.4cqw}.prev .sk .ms.on{color:#9dff8a}
+#bagPanel .prev .sk{max-height:13cqw}
+#bagPanel{grid-template-rows:auto auto auto minmax(28cqh,1fr) auto auto}
+#bagPanel .prev{max-height:36cqh}
+#bagPanel .prev .sk{max-height:none}
+/* ===== ชุด UI เลเวล ===== */
+.cc .lvb,#bagPanel .grid .cc .lvb{left:.4cqw;top:5.6cqw;width:7.2cqw;height:7.2cqw;padding:0;border:0;border-radius:0;background:transparent center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:max(8px,2.4cqw);line-height:1;padding-top:.3cqw}
+.prev .si{width:3.6cqw;height:3.6cqw;object-fit:contain;vertical-align:-.7cqw;margin:0 .6cqw 0 1cqw}
+.prev .stt .si:first-child{margin-left:0}
+.prev .lvx .xo{width:5cqw;height:5cqw;object-fit:contain}
+.prev .lvx .xb{height:3.2cqw;border:0;border-radius:0;background:url(../assets2/ui/xpbar_s_frame.png) center/100% 100% no-repeat;position:relative;overflow:visible}
+.prev .lvx .xb i{position:absolute;left:0;top:0;bottom:0;overflow:hidden;background:none}
+.prev .lvx .xb i::before{content:'';display:block;height:100%;width:var(--xbw,40cqw);background:url(../assets2/ui/xpbar_s_fill.png) left center/100% 100% no-repeat}
+
+.prev .sk .skh{display:block}.prev .sk .ms{display:flex;align-items:center}.prev .sk .si{margin-left:0}
+#uiToast.rw{background:transparent center/100% 100% no-repeat;border:0;padding:4cqw 9cqw;min-width:70cqw;text-shadow:0 .3cqw .6cqw #000}
+#lvBanner{position:absolute;left:50%;top:30%;width:84cqw;aspect-ratio:633/193;transform:translate(-50%,-50%) scale(.3);opacity:0;z-index:41;background:center/100% 100% no-repeat;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#lvBanner.on{animation:lvb 2.2s ease-out forwards}
+@keyframes lvb{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#lvBanner .in{display:flex;flex-direction:column;align-items:center;margin-top:-2cqw}
+#lvBanner b{font-family:'Press Start 2P',monospace;font-size:max(14px,5cqw);color:#fff6c0;text-shadow:0 .4cqw 0 #5a1000,0 0 2cqw #ffcf4a}
+#lvBanner small{font-weight:800;font-size:max(10px,3cqw);color:#fff;text-shadow:0 .3cqw .6cqw #000;margin-top:.6cqw;max-width:60cqw;text-align:center}

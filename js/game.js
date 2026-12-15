@@ -6,7 +6,10 @@ const $=id=>document.getElementById(id),cl=id=>{$(id).classList.remove('on');if(
 let S,SAVE_LOCK=false,LOADMSG='';const SV=window.PH_SAVE_KEY||'phero5'; // เซฟในเครื่องแยกตามผู้เล่น (phero4_u_<uid>) · เซฟเดิม 'phero4' ไม่ถูกแตะ
 let LOCKWHY='',LOCKKIND='',lastRaw=null,lastJson=null,lastSavedAt=null,saveFail=0,ALLOW_EMPTY=false;
 let ACTIVE=false; // เกมเริ่มทำงาน/บันทึกได้หลังเข้าสู่ระบบและโหลดเซฟแล้วเท่านั้น (startGame)
-function fresh(){const e=()=>[null,null,null,null];return{v:SCHEMA,gems:START_GEMS,best:1,wave:1,own:{},team:e(),teams:{"1":e(),"2":e(),"3":e()},activeTeam:1,pity:0,tut:0,shards:{}}}
+function fresh(){const e=()=>[null,null,null,null];return{v:SCHEMA,gems:START_GEMS,best:1,wave:1,own:{},team:e(),teams:{"1":e(),"2":e(),"3":e()},activeTeam:1,pity:0,tut:0,shards:{},lv:{},xp:{}}}
+const lvOf=id=>Math.max(1,Math.min(LV_CAP,(S.lv&&S.lv[id])||1));
+/* ให้ XP ตัวละคร คืนจำนวนเลเวลที่เพิ่ม */
+function addXP(id,n){S.lv=S.lv||{};S.xp=S.xp||{};let L=lvOf(id),x=(S.xp[id]||0)+n,up=0;while(L<LV_CAP&&x>=xpNeed(L)){x-=xpNeed(L);L++;up++}if(L>=LV_CAP)x=0;S.lv[id]=L;S.xp[id]=x;return up}
 const starsOf=id=>Math.max(0,Math.min(MAX_STAR,(S.own[id]||1)-1));
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(MAX_STAR-n);
 /* ใช้เศษอัพดาว: คืนค่า true ถ้าสำเร็จ */
@@ -54,7 +57,9 @@ for(const k of['1','2','3'])T[k]=rt?clean(rt[k]):e();
 let at=(Number.isInteger(o.activeTeam)&&o.activeTeam>=1&&o.activeTeam<=3)?o.activeTeam:1;
 if(!rt)T['1']=team.slice();else if(!rt[String(at)])T[String(at)]=team.slice();
 r.teams=T;r.activeTeam=at;team=T[String(at)].slice()}
-r.v=SCHEMA;r.own=own;r.team=team;{const sh={},src=(o.shards&&typeof o.shards=='object'&&!Array.isArray(o.shards))?o.shards:{};for(const k of Object.keys(src)){const v=src[k];if(CH[+k]&&/^\d{1,4}$/.test(k)&&typeof v=='number'&&isFinite(v)&&v>0)sh[k]=Math.min(1e6,Math.floor(v))}r.shards=sh}r.pity=num('pity',0,59,0);
+r.v=SCHEMA;r.own=own;r.team=team;{const sh={},src=(o.shards&&typeof o.shards=='object'&&!Array.isArray(o.shards))?o.shards:{};for(const k of Object.keys(src)){const v=src[k];if(CH[+k]&&/^\d{1,4}$/.test(k)&&typeof v=='number'&&isFinite(v)&&v>0)sh[k]=Math.min(1e6,Math.floor(v))}r.shards=sh}
+{const mp=(src,f)=>{const out={};if(src&&typeof src=='object'&&!Array.isArray(src))for(const k of Object.keys(src)){const v=src[k];if(CH[+k]&&/^\d{1,4}$/.test(k)&&typeof v=='number'&&isFinite(v)){const q=f(Math.floor(v));if(q!=null)out[k]=q}}return out};
+ r.lv=mp(o.lv,v=>v>1?Math.min(LV_CAP,v):null);r.xp=mp(o.xp,v=>v>0?Math.min(1e7,v):null)}r.pity=num('pity',0,59,0);
 r.tut=o.tut===undefined?(Object.keys(own).length?3:0):num('tut',0,3,0);
 return{data:r,warns:w,fixed,changed:canon(r)!==canon(o)}
 }catch(e){return{err:e.message}}}
@@ -150,7 +155,7 @@ function mkUnit(c,side,o){return Object.assign({d:c,side,cd:Math.random(),n:0,fa
 function mkEnemy(c,boss,w){const bs=RB[c.role],hp=bs[0]*.85*Math.pow(1.13,w-1)*(boss?8:1),at=bs[1]*.75*Math.pow(1.1,w-1)*(boss?1.6:1);
   return mkUnit(c,1,{hp,mh:hp,atk:at,spd:bs[2]*(boss?.7:.85),boss})}
 function startWave(){FX=[];TX=[];BF=[];PT=[];DQ=[];U=[];if(!S.team.some(x=>x!=null)){hud();draw_team();return}
-S.team.forEach((id,i)=>{if(id==null||!CH[id])return;const c=CH[id],s=stat(c,S.own[id]||1);U.push(mkUnit(c,0,{hp:s.hp,mh:s.hp,atk:s.atk,spd:s.spd,slot:i,tid:id}))});
+S.team.forEach((id,i)=>{if(id==null||!CH[id])return;const c=CH[id],s=stat(c,S.own[id]||1,lvOf(id));U.push(mkUnit(c,0,{hp:s.hp,mh:s.hp,atk:s.atk,spd:s.spd,slot:i,tid:id,star:starsOf(id),lv:lvOf(id)}))});
 const b=S.wave%5==0,w=S.wave,pl=CH.slice().sort(()=>Math.random()-.5);
 if(b){const bo=mkEnemy(pl[0],1,w);bo.slot=0;U.push(bo);for(let i=0;i<Math.min(2,w);i++){const e=mkEnemy(pl[(i+1)%pl.length],0,w);e.slot=i+2;U.push(e)}}
 else for(let i=0;i<Math.min(4,w);i++){const e=mkEnemy(pl[i%pl.length],0,w);e.slot=i;U.push(e)}
@@ -167,7 +172,7 @@ function setSt(u,s){u.st=s;u.stT=0}
 function knock(t,u,px){t.kb=(t.side?1:-1)*px}
 /* ความเสียหาย: ถ้าเป้าหมายกำลังใช้ปราการเหล็ก (taunt) ลดความเสียหาย 50% และแสดงประกายโล่ */
 function hit(u,t,m){if(!t||t.hp<=0)return;let d=Math.max(1,Math.round(u.atk*m*(.9+Math.random()*.2)));
-if(t.taunt>0){d=Math.max(1,Math.round(d*(1-(t.d.skill.dmgCut||.5))));BF.push({k:'fx',key:'guard_spark',x:t.x,y:mid(t),t:.3,T:.3,s:t.k*.9})}
+if(t.taunt>0){d=Math.max(1,Math.round(d*(1-(t.cut||.5))));BF.push({k:'fx',key:'guard_spark',x:t.x,y:mid(t),t:.3,T:.3,s:t.k*.9})}
 t.hp-=d;t.fl=.15;knock(t,u,8);window.Snd&&Snd.sfx(t.taunt>0?'spark':'hit');say(t.x,t.y-t.h-18,d,t.side?'#fff':'#f66');
 if(t.hp<=0){t.hp=0;setSt(t,'dead');t.taunt=0;if(t.side){const r=t.boss?30:2;S.gems+=r;hud();save()}}}
 function heal(u,f,m){if(!f||f.hp<=0)return;const v=Math.round(u.atk*m);f.hp=Math.min(f.mh,f.hp+v);window.Snd&&Snd.sfx('heal');say(f.x,f.y-f.h-18,'+'+v,'#5f6')}
@@ -180,21 +185,21 @@ function pick(u,foes){const tt=taunter(foes);if(tt)return tt;return u.d.role=='s
 function lowestAllies(fr,n){return fr.filter(f=>f.hp>0).sort((a,b)=>(a.hp/a.mh)-(b.hp/b.mh)||a.hp-b.hp).slice(0,n)}
 const trig=(u,fr)=>(fr-1)/u.d.fps.skill;      // เวลาถึงเฟรมทริกเกอร์ (เฟรมที่ fr นับจาก 1)
 /* ---------- สกิล ---------- */
-function skill(u,foes,fr){const c=u.d,sk=c.skill;setSt(u,'skill');window.Snd&&Snd.sfx('sk_'+sk.id);SH=.25;say(u.x,u.y-u.h-40,sk.name,'#fd5');
+function skill(u,foes,fr){const c=u.d,sk=skillParams(c,u.star||0),P=sk.pow;setSt(u,'skill');window.Snd&&Snd.sfx('sk_'+sk.id);SH=.25;say(u.x,u.y-u.h-40,sk.name,'#fd5');
 if(sk.id==='twin_gale'){after(trig(u,sk.trig),()=>{const fs=alive(1-u.side);if(!fs.length)return;const t=pick(u,fs);
-  const near=fs.filter(f=>f!==t).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];
-  [t,near].filter(Boolean).forEach(tg=>{const T2=.62;BF.push({k:'fx',key:'hero_xslash',x:tg.x,y:mid(tg),t:T2,T:T2,s:tg.k*.95,flip:!!u.side});
-    [4,5,6].forEach(fi=>after(T2*fi/8,()=>{hit(u,tg,sk.mult);sparks(tg.x,mid(tg),'#8f8',6)}))});SH=.35})}
+  const near=fs.filter(f=>f!==t).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,(sk.targets||2)-1);
+  [t,...near].forEach(tg=>{const T2=.62;BF.push({k:'fx',key:'hero_xslash',x:tg.x,y:mid(tg),t:T2,T:T2,s:tg.k*.95,flip:!!u.side});
+    (sk.hits>=4?[3,4,5,6]:[4,5,6]).forEach(fi=>after(T2*fi/8,()=>{hit(u,tg,sk.mult*P);sparks(tg.x,mid(tg),'#8f8',6)}))});SH=.35})}
 else if(sk.id==='violet_moon'){after(trig(u,sk.trig),()=>{const fs=alive(1-u.side);if(!fs.length)return;
   const sx=u.x+(u.side?-40:40)*u.k,sy=mid(u),cx=fs.reduce((a,f)=>a+f.x,0)/fs.length,cy=fs.reduce((a,f)=>a+mid(f),0)/fs.length;
   let dx=cx-sx,dy=cy-sy;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const ex=cx+dx*170,ey=cy+dy*170,len=Math.hypot(ex-sx,ey-sy),T2=.75;
   BF.push({k:'mfx',key:'rival_crescent',x0:sx,y0:sy,x1:ex,y1:ey,t:T2,T:T2,s:u.k*1.05,rot:Math.atan2(dy,dx)});
-  fs.forEach(f=>{const p=Math.max(0,Math.min(1,((f.x-sx)*dx+(mid(f)-sy)*dy)/len));after(T2*p,()=>{hit(u,f,sk.mult);sparks(f.x,mid(f),'#c9f',8)})});SH=.35})}
+  fs.forEach(f=>{const p=Math.max(0,Math.min(1,((f.x-sx)*dx+(mid(f)-sy)*dy)/len));after(T2*p,()=>{hit(u,f,sk.mult*P);sparks(f.x,mid(f),'#c9f',8)})});SH=.35})}
 else if(sk.id==='blossom'){after(trig(u,sk.trig),()=>{lowestAllies(alive(u.side),sk.targets||2).forEach(f=>{const T2=.38,hx=u.x+(u.side?-30:30)*u.k,hy=mid(u)-u.h*.15;
   BF.push({k:'fly',key:'heal_orb',fr:0,x:hx,y:hy,tx:f.x,ty:mid(f),t:T2,T:T2,s:u.k*.7});
   after(T2,()=>{if(f.hp<=0)return;BF.push({k:'fx',key:'heal_ring',x:f.x,y:f.y,t:.8,T:.8,s:f.k*.9,under:true});
-    BF.push({k:'fx',key:'heal_burst',x:f.x,y:f.y,t:.8,T:.8,s:f.k*.85});BF.push({k:'fx',key:'heal_orb',x:f.x,y:mid(f),t:.3,T:.3,s:f.k*.8,from:1});heal(u,f,sk.mult)})})})}
-else if(sk.id==='iron_bulwark'){after(trig(u,sk.trig),()=>{if(u.hp<=0)return;const fresh=!(u.taunt>0);u.taunt=sk.dur||4;if(fresh)u.dome=0;
+    BF.push({k:'fx',key:'heal_burst',x:f.x,y:f.y,t:.8,T:.8,s:f.k*.85});BF.push({k:'fx',key:'heal_orb',x:f.x,y:mid(f),t:.3,T:.3,s:f.k*.8,from:1});heal(u,f,sk.mult*P)})})})}
+else if(sk.id==='iron_bulwark'){after(trig(u,sk.trig),()=>{if(u.hp<=0)return;const fresh=!(u.taunt>0);u.taunt=sk.dur||4;u.cut=sk.dmgCut||.5;if(fresh)u.dome=0;
   BF.push({k:'fx',key:'guard_shock',x:u.x,y:u.y+4,t:.55,T:.55,s:u.k*1.1,under:true});SH=.3})}}
 /* ---------- โจมตีปกติ (ใช้ตัวช่วยเดิม: slash / เส้น / ลูกพลัง / ประกาย) ย้อมสีตามตัวละคร ---------- */
 function normalAttack(u,t,fr){const id=u.d.key,at=2/u.d.fps.attack; // ตีโดนที่เฟรม 3
@@ -217,7 +222,10 @@ U.forEach(u=>{u.stT+=dt;if(u.hp<=0){u.fade-=dt*1.4;return}
 FX.forEach(f=>f.t-=dt);FX=FX.filter(f=>f.t>0);BF.forEach(b=>b.t-=dt);BF=BF.filter(b=>b.t>0);PT.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt});PT=PT.filter(p=>p.t>0);DQ.forEach(q=>q.t-=dt);const dn=DQ.filter(q=>q.t<=0);DQ=DQ.filter(q=>q.t>0);dn.forEach(q=>q.f());SH=Math.max(0,SH-dt);FL=Math.max(0,FL-dt*2);TX.forEach(t=>{t.y-=24*dt;t.a-=dt*1.1});TX=TX.filter(t=>t.a>0);
 if(lock)return;
 const pa=U.some(u=>u.side==0&&u.hp>0),ea=U.some(u=>u.side==1&&u.hp>0);
-if(!ea){lock=1;const r=30+S.wave*6+(S.wave%5==0?50:0);S.gems+=r;window.Snd&&Snd.sfx('win');toast('ผ่านด่าน '+S.wave+'!<br>💎 +'+r);S.wave++;S.best=Math.max(S.best,S.wave);save();hud();setTimeout(startWave,1300)}
+if(!ea){lock=1;const r=30+S.wave*6+(S.wave%5==0?50:0),xg=waveXP(S.wave);S.gems+=r;window.Snd&&Snd.sfx('win');
+  // XP ให้ตัวละครทุกตัวในทีม (รวมตัวที่ล้ม) + ป้าย LEVEL UP
+  const ups=[];U.filter(u=>u.side==0).forEach(u=>{const n=addXP(u.tid,xg);if(n){ups.push(u.d.n+' Lv'+lvOf(u.tid));say(u.x,u.y-u.h-44,'LEVEL UP!','#7dff7a');BF.push({k:'fx',key:'lvup_pillar',x:u.x,y:u.y+4,t:1,T:1,s:u.k*1.1});BF.push({k:'fx',key:'lvup_burst',x:u.x,y:mid(u),t:.6,T:.6,s:u.k*.9})}});
+  const msg='ผ่านด่าน '+S.wave+'!<br>💎 +'+r+' · ⭐ XP +'+xg;if(window.rewardToast)window.rewardToast(msg,ups);else toast(msg);S.wave++;S.best=Math.max(S.best,S.wave);save();hud();setTimeout(startWave,1300)}
 else if(!pa){lock=1;window.Snd&&Snd.sfx('lose');const reached=S.wave;S.wave=1;save();hud();if(typeof window.showDefeat==='function')window.showDefeat(reached,S.best,()=>startWave());else{toast('แพ้แล้ว! ไปได้ถึงเวฟ '+reached+'<br>กลับไปเริ่มเวฟ 1 ใหม่');setTimeout(startWave,2400)}}}
 function toast(h){const t=$('toast');t.innerHTML=h;t.style.display='block';setTimeout(()=>t.style.display='none',1200)}
 // ---------- draw ----------

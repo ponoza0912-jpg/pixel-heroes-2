@@ -18,6 +18,7 @@ function card(c,o){o=o||{};const d=document.createElement('div');d.className='cc
   const im=document.createElement('img');im.src=portrait(c);im.alt='';d.appendChild(im);
   const n=document.createElement('b');n.className='nm';n.textContent=nm(c);d.appendChild(n);
   const st=document.createElement('em');st.className='st';st.textContent=o.rar?RARN[c.r]:starTxt(starsOf(c.id));d.appendChild(st);
+  if(!o.rar&&c.id in S.own){const lv=document.createElement('i');lv.className='lvb';lv.textContent=lvOf(c.id);lv.style.backgroundImage='url('+uiSrc('lvbadge_'+c.r)+')';lv.title='เลเวล';d.appendChild(lv)}
   if(o.mark){const u=document.createElement('u');u.className='mk';u.textContent='✔';d.appendChild(u)}
   if(o.tag){const t=document.createElement('i');t.className='rt';t.textContent=o.tag;d.appendChild(t)}
   return d}
@@ -42,7 +43,7 @@ function enterBattle(){pause=false;spd=1;$('spdTx').textContent='x1';$('pa').cla
 window.draw_team=function(){const t=$('team');if(!t)return;t.innerHTML='';
   U.filter(u=>u.side==0).sort((a,b)=>a.slot-b.slot).forEach(u=>{const c=u.d,d=document.createElement('div');d.className='bc r-'+c.r;
     d.innerHTML='<i class="rb"></i><img alt=""><div class="bi"><b class="hpt"></b><div class="bar"><i></i></div><b class="mpt"></b><div class="bar mp"><i></i></div><em class="st"></em></div>';
-    d.querySelector('.rb').textContent=ROLE[c.role];d.querySelector('img').src=portrait(c);d.querySelector('.st').textContent=starTxt(starsOf(u.tid));
+    d.querySelector('.rb').textContent=ROLE[c.role];d.querySelector('img').src=portrait(c);d.querySelector('.st').textContent='Lv'+lvOf(u.tid)+' '+'★'.repeat(starsOf(u.tid));
     u.bar=d.querySelector('.bar i');u.ht=d.querySelector('.hpt');u.sgb=d.querySelector('.bar.mp i');u.sgt=d.querySelector('.mpt');u.card=d;t.appendChild(d)})};
 function updCards(){U.forEach(u=>{if(u.side==0&&u.bar){u.bar.style.width=(100*Math.max(0,u.hp/u.mh))+'%';u.ht.textContent='HP '+Math.ceil(u.hp);const k=u.sg||0;u.sgb.style.width=(100*k/8)+'%';u.sgb.classList.toggle('full',k>=8);u.sgt.textContent=k>=8?'SKILL!':'MP '+k+'/8';u.card.classList.toggle('dead',u.hp<=0)}})}
 let lt=0;
@@ -96,33 +97,39 @@ function renderBag(){
     $('bCap').textContent='ตัวละคร '+list.length+' / '+CH.length}
   const c=CH[BG.sel]&&(BG.sel in S.own||(S.shards[BG.sel]||0)>0)?CH[BG.sel]:(gr.querySelector('.cc,.shc')?list.filter(FILT[BG.f])[0]:null);
   if(!c){pv.textContent='เลือกตัวละครเพื่อดูรายละเอียด';return}
-  const own=c.id in S.own,st=starsOf(c.id),s=stat(c,S.own[c.id]||1),n=S.shards[c.id]||0,need=STAR_COST[st];
+  const own=c.id in S.own,st=starsOf(c.id),L=lvOf(c.id),s=stat(c,S.own[c.id]||1,L),n=S.shards[c.id]||0,need=STAR_COST[st],sp=skillParams(c,st);
   pv.style.setProperty('--rc',({R:'#4aa8ff',SR:'#c68bff',SSR:'#ffc83a',SSRP:'#ff7ad0'})[c.r]);
-  pv.innerHTML='<img class="big" alt=""><h4></h4><div class="rr"></div><div class="stt"></div><div class="stars"></div><div class="up"><div class="bar"><i></i><span></span></div><button class="upb" type="button"><span></span></button></div><div class="sk"></div>';
+  pv.innerHTML='<img class="big" alt=""><h4></h4><div class="rr"></div><div class="stt"></div><div class="stars"></div><div class="lvx"><img class="xo" alt=""><b></b><div class="xb"><i></i></div><small></small></div><div class="up"><div class="bar"><i></i><span></span></div><button class="upb" type="button"><span></span></button></div><div class="sk"></div>';
   pv.querySelector('img').src=bigImg(c);pv.querySelector('h4').textContent=nm(c);
   pv.querySelector('.rr').textContent=RARN[c.r]+' · '+RN[c.role]+(own?'':' · ยังไม่มีตัวละคร');
   {const sw=pv.querySelector('.stars');for(let i=0;i<MAX_STAR;i++){const im=document.createElement('img');im.alt='';im.src=uiSrc(i<st?'star_on':'star_off');sw.appendChild(im)}if(!own)sw.style.display='none'}
-  pv.querySelector('.stt').textContent='เลือด '+s.hp+' · ดาเมจ '+s.atk+' · ความไว '+(s.spd/1.4).toFixed(2)+'/วิ';
+  {const ic=k=>'<img class="si" alt="" src="'+uiSrc('ic_stat_'+k)+'">';pv.querySelector('.stt').innerHTML=ic('hp')+s.hp+' '+ic('atk')+s.atk+' '+ic('spd')+(s.spd/1.4).toFixed(2)+'/วิ'}
   const bar=pv.querySelector('.bar'),btn=pv.querySelector('.upb');
   if(!own||!need){bar.querySelector('i').style.width='100%';bar.querySelector('span').textContent=own?'🧩 '+n+' · ดาวเต็มแล้ว':'🧩 '+n+' · ต้องมีตัวละครก่อน';btn.disabled=true;btn.querySelector('span').textContent=own?'ดาวเต็ม':'ยังไม่มีตัวละคร'}
   else{bar.querySelector('i').style.width=Math.min(100,n/need*100)+'%';bar.querySelector('span').textContent='🧩 '+n+' / '+need;
     btn.disabled=n<need;btn.querySelector('span').textContent='อัพเป็น '+(st+1)+' ดาว · '+need+' เศษ';
     btn.onclick=()=>{if(starUp(c.id)){toast('⭐ '+c.n+' ขึ้นเป็น '+(st+1)+' ดาว!');window.Snd&&Snd.sfx('card_SSR');renderBag()}}}
-  pv.querySelector('.sk').textContent='สกิล: '+c.skill.name+' — '+c.skill.desc}
+  {const lx=pv.querySelector('.lvx'),nd=xpNeed(L),x=(S.xp&&S.xp[c.id])||0;lx.querySelector('b').textContent='Lv '+L;lx.querySelector('.xo').src=uiSrc('exp_orb');{const xb=lx.querySelector('.xb');requestAnimationFrame(()=>xb.style.setProperty('--xbw',xb.clientWidth+'px'))}lx.querySelector('i').style.width=(L>=LV_CAP?100:Math.min(100,x/nd*100))+'%';lx.querySelector('small').textContent=L>=LV_CAP?'เลเวลสูงสุด':'XP '+x+' / '+nd;if(!own)lx.style.display='none'}
+  {const u=c.skill.up||{},sk=pv.querySelector('.sk');sk.innerHTML='';
+   const a=document.createElement('div');a.className='skh';a.innerHTML='<img class="si" alt="">';a.querySelector('img').src=uiSrc('skill_scroll');a.appendChild(document.createTextNode(c.skill.name+' (พลังสกิล '+Math.round(sp.pow*100)+'%) — '+c.skill.desc));sk.appendChild(a);
+   [3,5].forEach(k=>{if(!u[k])return;const e=document.createElement('div');e.className='ms'+(st>=k?' on':'');e.innerHTML='<img class="si" alt="">';e.querySelector('img').src=uiSrc(st>=k?'unlock':'lock');e.appendChild(document.createTextNode(k+'★: '+u[k].txt));sk.appendChild(e)})}}
 /* ---------- กาชา ---------- */
 function openGacha(){if(window.Gacha)Gacha.open()}
 window.idx=function(){const m=$('mIndex');m.innerHTML='<div class="res"><h3>📖 ตัวละครทั้งหมดในตู้</h3><p style="margin:0;text-align:center;font-size:max(11px,3cqw);color:#e6dcff;line-height:1.5">อัตรา: SSR+ '+RATES.SSRP+'% · SSR '+RATES.SSR+'% · SR '+RATES.SR+'% · R '+RATES.R+'%<br>ตอนนี้ในตู้มีเฉพาะระดับ R (ถ้าสุ่มได้ระดับที่ยังไม่มีตัวละคร ระบบจะให้ตัวละครระดับรองลงมา) · การันตี SSR+ ทุก '+PITY+' ครั้ง</p><div class="grid gall"></div><button class="lbtn purple" type="button">ปิด</button></div>';
   const gr=m.querySelector('.grid');CH.slice().sort((a,b)=>RO[a.r]-RO[b.r]||a.id-b.id).forEach(c=>{const el=card(c,{rar:true,mark:!!S.own[c.id]});el.onclick=()=>window.detail(c.id);gr.appendChild(el)});
   m.querySelector('button').onclick=()=>m.classList.remove('on');m.classList.add('on')};
-window.detail=function(id){const c=CH[id],o=S.own[id]||0,s=stat(c,o||1),m=$('mDetail');
+window.detail=function(id){const c=CH[id],o=S.own[id]||0,s=stat(c,o||1,lvOf(id)),m=$('mDetail');
   m.innerHTML='<div class="dt"><img alt=""><div class="in"><h3></h3><div class="rr"></div><div class="a"></div><div class="b"></div><div class="sk"></div><button class="lbtn purple" type="button">ปิด</button></div></div>';
   const dt=m.querySelector('.dt');dt.style.setProperty('--rc',({R:'#4aa8ff',SR:'#c68bff',SSR:'#ffc83a',SSRP:'#ff7ad0'})[c.r]);
-  m.querySelector('img').src=bigImg(c);m.querySelector('h3').textContent=nm(c);m.querySelector('.rr').textContent=RARN[c.r]+' · '+RN[c.role]+' · '+(o?starTxt(starsOf(id)):'ยังไม่มี');
+  m.querySelector('img').src=bigImg(c);m.querySelector('h3').textContent=nm(c);m.querySelector('.rr').textContent=RARN[c.r]+' · '+RN[c.role]+' · '+(o?'Lv'+lvOf(id)+' · '+starTxt(starsOf(id)):'ยังไม่มี');
   m.querySelector('.a').textContent='เลือด '+s.hp+' · ดาเมจ '+s.atk+' · ความไว '+(s.spd/1.4).toFixed(2)+'/วิ · โจมตีปกติ: '+c.normal;
   m.querySelector('.sk').textContent='สกิล: '+c.skill.name+' — '+c.skill.desc+' (ปล่อยเมื่อโจมตีครบ 8 ครั้ง)';
   m.querySelector('button').onclick=()=>m.classList.remove('on');m.classList.add('on')};
 /* ---------- ข้อความ / บทสอน ---------- */
-window.toast=function(h){const t=$('uiToast');if(!t)return;t.innerHTML=h;t.classList.add('on');clearTimeout(window.toast._t);window.toast._t=setTimeout(()=>t.classList.remove('on'),2400)};
+/* แผงรางวัลผ่านด่าน + แบนเนอร์ LEVEL UP */
+window.rewardToast=function(h,ups){window.toast(h,'rw');if(ups&&ups.length){let b=$('lvBanner');if(!b){b=document.createElement('div');b.id='lvBanner';b.innerHTML='<div class="in"><b>LEVEL UP!</b><small></small></div>';$('stage').appendChild(b)}
+  b.style.backgroundImage='url('+uiSrc('lvup_banner')+')';b.querySelector('small').textContent=ups.join(' · ');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}};
+window.toast=function(h,cls){const t=$('uiToast');if(!t)return;t.innerHTML=h;t.classList.toggle('rw',cls==='rw');if(cls==='rw')t.style.backgroundImage='url('+uiSrc('reward_panel')+')';else t.style.backgroundImage='';t.classList.add('on');clearTimeout(window.toast._t);window.toast._t=setTimeout(()=>t.classList.remove('on'),2400)};
 /* ระบบสอนเล่นถูกนำออก: ซ่อนกล่องข้อความและไฟกะพริบแนะนำทั้งหมด */
 window.tut=function(){const t=$('uiTut');if(t)t.classList.add('hidden');document.querySelectorAll('.nb.pulse,.lbtn.pulse,.gsum.pulse').forEach(e=>e.classList.remove('pulse'))};
 window.hud=function(){hudUI()};
