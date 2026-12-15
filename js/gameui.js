@@ -23,7 +23,7 @@ function card(c,o){o=o||{};const d=document.createElement('div');d.className='cc
   return d}
 /* ---------- สลับหน้า ---------- */
 const MAP={title:'scTitle',menu:'scMenu',battle:'scBattle',team:'scTeam',bag:'scBag',gacha:'scGacha'};
-function go(name){
+function go(name){if(window.Snd)Snd.bgm(name==='battle'?'battle':name==='gacha'?'gacha':name==='title'?'title':'menu');
   screen=name;ensureTeams();
   document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===MAP[name]));
   $('stage').dataset.scr=name;$('cv').style.display=name==='battle'?'block':'none';
@@ -70,7 +70,7 @@ function confirmTeam(){const t=TF.draft[String(TF.tab)];if(!t.some(x=>x!=null)){
   if(S.tut==1||S.tut==2)S.tut=3;commit();toast('✔ บันทึกทีม '+TF.tab+' เป็นทีมต่อสู้แล้ว');go('menu')}
 /* ---------- กระเป๋าตัวละคร ---------- */
 const BG={f:0,sel:null};
-const FILT=[()=>true,c=>'wsa'.includes(c.role),c=>c.role==='m',c=>c.role==='h'];
+const FILT=[()=>true,c=>'wsa'.includes(c.role),c=>c.role==='m',c=>c.role==='h',c=>c.role==='t'];
 function openBag(){BG.sel=null;renderBag()}
 function renderBag(){
   const list=owned(),shown=list.filter(FILT[BG.f]);

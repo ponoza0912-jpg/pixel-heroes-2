@@ -34,10 +34,10 @@ button{font-family:inherit}
 #scTitle .tr{position:absolute;right:calc(var(--sar) + 3.5cqw);top:calc(var(--sat) + 3cqw);display:flex;gap:2cqw;align-items:center}
 #scTitle .tr .rbtn.gear{width:11cqw}
 .chip{position:absolute;left:calc(var(--sal) + 3.5cqw);top:calc(var(--sat) + 4cqw);max-width:44cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1.4cqw 3cqw;font-size:max(11px,3.1cqw);font-weight:700;color:#ffe9a0;background:rgba(18,12,52,.85);border:.4cqw solid #8f6bff;border-radius:2.4cqw}
-.logo{position:absolute;left:0;right:0;top:calc(var(--sat) + 17cqw);text-align:center;z-index:2}
+.logo{position:absolute;left:0;right:0;top:calc(var(--sat) + 30cqh);text-align:center;z-index:2}
 .logo h1{margin:0;position:relative;display:flex;flex-direction:column;align-items:center;line-height:1;font-family:'Press Start 2P',monospace;font-weight:400}
 .logo h1 span{display:block;background:linear-gradient(180deg,#fff7c2 0%,#ffd84a 38%,#f0a418 70%,#c9560a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(.6cqw 0 0 #2a0f55) drop-shadow(-.6cqw 0 0 #2a0f55) drop-shadow(0 .6cqw 0 #2a0f55) drop-shadow(0 -.6cqw 0 #2a0f55) drop-shadow(0 1.6cqw 0 #3b1370) drop-shadow(0 2.4cqw 2.4cqw rgba(0,0,0,.6))}
-.logo h1 span:first-child{font-size:11.5cqw}.logo h1 span:last-child{font-size:14.2cqw;margin-top:2.4cqw}
+.logo h1 span:first-child{font-size:7.6cqw}.logo h1 span:last-child{font-size:9.4cqw;margin-top:1.8cqw}
 .tact{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 7cqw);display:flex;flex-direction:column;align-items:center;gap:3.4cqw;padding:0 6cqw}
 #startBtn{width:74cqw;font-size:max(16px,6.2cqw)}#startBtn .pl{font-size:5cqw}
 .tact .row{display:flex;gap:3cqw;width:100%;justify-content:center}.tact .row .lbtn{width:42cqw;font-size:max(12px,4cqw);padding:0 2cqw}
@@ -98,7 +98,7 @@ button{font-family:inherit}
 .panel>*{min-width:0;min-height:0}
 .ptitle{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:max(17px,6cqw);text-shadow:0 .4cqw .8cqw #000,0 0 2cqw #7a3cff;color:#fff4c4;letter-spacing:.03em;grid-column:1/-1}
 /* จัดทีม: แท็บ 3 + ช่อง 2x2 + ปุ่ม */
-#teamPanel{grid-template-columns:repeat(6,1fr);grid-template-rows:auto auto 1fr 1fr auto}
+#teamPanel{grid-template-columns:repeat(6,1fr);grid-template-rows:auto auto 1fr 1fr auto auto}
 #teamPanel .tab{grid-column:span 2;border:.4cqw solid #b79bff;background:linear-gradient(180deg,#6a3cc8,#432288);border-radius:2.4cqw;color:#fff;font-weight:800;font-size:max(12px,3.8cqw);text-shadow:0 .3cqw .6cqw #000;min-height:11cqw;cursor:pointer;padding:0}
 #teamPanel .tab.on{background:linear-gradient(180deg,#ffd94a,#f09a14);color:#3d1700;border-color:#fff3b0;text-shadow:0 .2cqw 0 rgba(255,255,255,.6)}
 #teamPanel .sl{grid-column:span 3;background:linear-gradient(180deg,#1a1056,#0e0838);border-radius:3cqw;border:.7cqw solid var(--c);box-shadow:0 0 2.4cqw var(--c),inset 0 0 2.4cqw rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:pointer}
@@ -117,7 +117,7 @@ button{font-family:inherit}
 .pk .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw;overflow:auto;padding:1cqw;min-height:0;-webkit-overflow-scrolling:touch}
 .pk .btns{display:flex;gap:2cqw;justify-content:center}.pk .btns .lbtn{width:44cqw;font-size:max(12px,3.8cqw)}
 /* ===== กระเป๋า ===== */
-#bagPanel{grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#bagPanel{grid-template-columns:repeat(5,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto}
 #bagPanel .flt{border:.4cqw solid #8f6bff;background:linear-gradient(180deg,#4a2a9c,#2a1670);border-radius:2.4cqw;color:#fff;font-weight:800;font-size:max(10px,3cqw);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;gap:.4cqw;padding:1.4cqw .4cqw;cursor:pointer;min-height:13cqw}
 #bagPanel .flt i{font-style:normal;font-size:5cqw}
 #bagPanel .flt.on{background:linear-gradient(180deg,#ffd94a,#f09a14);color:#3d1700;border-color:#fff3b0}
@@ -126,7 +126,7 @@ button{font-family:inherit}
 #bagPanel .cov{display:none}
 #bagPanel .prev{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:.8cqw;background:rgba(18,10,64,.7);border:.4cqw solid rgba(143,107,255,.6);border-radius:3cqw;padding:2.4cqw 3cqw;text-align:center;overflow:auto;max-height:33cqh}
 #bagPanel .cap{grid-column:span 2;display:flex;align-items:center;font-weight:800;font-size:max(12px,3.6cqw);color:#ffe9a0}
-#bagPanel .lg{grid-column:span 2;display:flex;gap:1cqw;align-items:center;justify-content:flex-end;font-size:max(9px,2.5cqw);font-weight:800}
+#bagPanel .lg{grid-column:span 3;display:flex;gap:1cqw;align-items:center;justify-content:flex-end;font-size:max(9px,2.5cqw);font-weight:800}
 #bagPanel .lg b{padding:.6cqw 1.6cqw;border-radius:1.4cqw;color:#1a0a40;background:var(--c)}
 .prev .big{height:24cqw;aspect-ratio:1.1;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 0 2.4cqw var(--rc,#8f6bff))}
 .prev h4{margin:0;font-size:max(14px,4.6cqw);color:#ffe9a0}.prev .rr{font-size:max(11px,3.2cqw);font-weight:800;color:var(--rc)}
@@ -211,3 +211,12 @@ button{font-family:inherit}
 #stage[data-scr=battle] #uiTut,#stage[data-scr=title] #uiTut{display:none}
 /* หน้าที่มีแผงเต็มจอ: ข้อความแนะนำอยู่แถวบน ข้างปุ่มกลับ ไม่บังเนื้อหา */
 #stage[data-scr=team] #uiTut,#stage[data-scr=bag] #uiTut{left:auto;right:calc(var(--sar) + 3cqw);transform:none;top:calc(var(--sat) + 2cqw);width:auto;max-width:76cqw;font-size:max(10px,3cqw);padding:1.6cqw 3cqw;line-height:1.35;text-align:left}
+/* จัดทีม: ป้ายแถวหน้า/แถวหลัง (ช่อง 1–2 = แถวหน้า ใกล้ศัตรู, ช่อง 3–4 = แถวหลัง) */
+#teamPanel .sl{position:relative}
+#teamPanel .sl::before{position:absolute;left:0;top:0;z-index:3;padding:.8cqw 2.4cqw;border-radius:0 0 2.4cqw 0;font-weight:800;font-size:max(10px,3cqw);letter-spacing:.02em;pointer-events:none;text-shadow:0 .2cqw .4cqw rgba(0,0,0,.6)}
+#teamPanel .sl1::before,#teamPanel .sl2::before{content:'⚔️ แถวหน้า';background:linear-gradient(90deg,#e0442e,#ff8a3d);color:#fff}
+#teamPanel .sl3::before,#teamPanel .sl4::before{content:'🛡️ แถวหลัง';background:linear-gradient(90deg,#2f6fd8,#5aa8ff);color:#fff}
+#teamPanel .sl::after{position:absolute;right:1.6cqw;top:1cqw;z-index:3;font-weight:900;font-size:max(10px,3.2cqw);color:rgba(255,255,255,.75);pointer-events:none}
+#teamPanel .sl1::after{content:'1'}#teamPanel .sl2::after{content:'2'}#teamPanel .sl3::after{content:'3'}#teamPanel .sl4::after{content:'4'}
+#teamPanel .rowhint{grid-column:1/-1;margin:0;font-size:max(10px,2.8cqw);line-height:1.45;color:#d8ccff;text-align:center;background:rgba(0,0,0,.28);border-radius:2cqw;padding:1.2cqw 2cqw}
+#teamPanel .rowhint b.f{color:#ff9a6a}#teamPanel .rowhint b.b{color:#8cc4ff}

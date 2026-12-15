@@ -8,8 +8,9 @@ function tone(f,d,type,delay,vol){if(!soundOn)return;try{const AC=window.AudioCo
   const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+(delay||0);o.type=type||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const blip=()=>tone(760,.05,'square',0,.025);
 function chime(){tone(523.25,.09,'square',0,.05);tone(659.25,.09,'square',.08,.05);tone(783.99,.09,'square',.16,.05);tone(1046.5,.28,'square',.24,.06)}
-function paintSound(){const l=soundOn?'เสียง: เปิด':'เสียง: ปิด';$('soundIcon').textContent=soundOn?'🔊':'🔇';$('soundText').textContent=l;const s=$('setSound');if(s)s.textContent=l}
-function toggleSound(){soundOn=!soundOn;try{localStorage.setItem(PREF,soundOn?'1':'0')}catch(e){}paintSound();if(soundOn)blip()}
+function paintSound(){const l=soundOn?'เสียง: เปิด':'เสียง: ปิด';$('soundIcon').textContent=soundOn?'🔊':'🔇';$('soundText').textContent=l;const s=$('setSound');if(s)s.textContent=l;const m=$('setMusic');if(m&&window.Snd)m.textContent='เพลง: '+(Snd.musicOn?'เปิด':'ปิด')}
+function toggleSound(){soundOn=!soundOn;if(window.Snd)Snd.setSfx(soundOn);else try{localStorage.setItem(PREF,soundOn?'1':'0')}catch(e){}paintSound()}
+function toggleMusic(){if(window.Snd)Snd.setMusic(!Snd.musicOn);paintSound()}
 /* ---------- ฉาก (พิกัดเกม 540xCH_ แนวตั้ง 9:16 วาดบน Canvas ขนาดเดียวกัน) ---------- */
 const cvs=$('sceneCanvas'),ctx=cvs.getContext('2d');
 const petals=[],sparks=[];
@@ -17,7 +18,7 @@ for(let i=0;i<46;i++)petals.push({x:Math.random()*CW,y:Math.random()*CH_,vx:-.3-
 for(let i=0;i<26;i++)sparks.push({x:Math.random()*CW,y:CH_*.6+Math.random()*CH_*.25,vy:-.25-Math.random()*.35,c:i%2?'#8fe0ff':'#ffe27a',p:Math.random()*6.28});
 const COLS=['#4aa8ff','#ffc83a','#93c5fd','#ff9ac0'];
 function drawHeroes(){
-  if(typeof drawChar!=='function'||typeof CH==='undefined')return;
+  if(typeof drawChar!=='function'||typeof CH==='undefined'||mode==='title')return; // หน้า Title/Login ไม่มีตัวละครยืน
   const title=mode==='title',ids=(lineup.length?lineup:[0,1,2,3]).filter(id=>CH[id]),n=ids.length,feet=Math.round(CH_*(title?.56:.61)),
     sc=CH_*(title?.17:.2)/BODY_H,gap=Math.min(122,(CW-40)/Math.max(1,n)),jump=cheer?Math.abs(Math.sin(frame*.3))*10:0;
   const x0=CW/2-(n-1)*gap/2;ctx.imageSmoothingEnabled=true;
@@ -33,7 +34,7 @@ function loop(){
   petals.forEach(p=>{p.s+=.04;p.x+=p.vx+Math.sin(p.s)*.3;p.y+=p.vy;if(p.y>CH_+5){p.y=-4;p.x=Math.random()*(CW+20)}if(p.x<-4)p.x=CW+4;ctx.fillStyle='#ffa6d8';ctx.fillRect(Math.floor(p.x),Math.floor(p.y),p.z,p.z)});
   raf=requestAnimationFrame(loop)}
 function play(){if(!raf&&mode!=='off')raf=requestAnimationFrame(loop)}
-function setMode(m){mode=m;cvs.style.display=m==='off'?'none':'block';if(m==='off'){if(raf){cancelAnimationFrame(raf);raf=0}ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cvs.width,cvs.height)}else play()}
+function setMode(m){if(m==='title'&&window.Snd)Snd.bgm('title');mode=m;cvs.style.display=m==='off'?'none':'block';if(m==='off'){if(raf){cancelAnimationFrame(raf);raf=0}ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cvs.width,cvs.height)}else play()}
 function setLineup(ids){lineup=ids.slice()}
 function showScreen(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id))}
 function show(){showScreen('scTitle');$('stage').dataset.scr='title';$('cv').style.display='none';cheer=false;lineup=[0,10,1,2];setMode('title');$('startBtn').disabled=false}
@@ -44,7 +45,7 @@ function fit(){const st=$('stage');if(!st||!st.clientWidth)return;const h=Math.m
   const sk=()=>{for(const p of sparks)if(p.y>h)p.y=h*.8};sk();if(typeof relayout==='function'&&window.U&&U.length)relayout()}
 function init(){
   if(inited)return;inited=true;fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
-  try{soundOn=localStorage.getItem(PREF)==='1'}catch(e){}paintSound();
+  soundOn=window.Snd?Snd.sfxOn:false;paintSound();const mb=$('setMusic');if(mb)mb.addEventListener('click',toggleMusic);
   $('soundBtn').addEventListener('click',toggleSound);
   $('startBtn').addEventListener('click',()=>GameFlow.start());
   $('startBtn').addEventListener('mouseenter',blip);

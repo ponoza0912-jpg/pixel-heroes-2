@@ -56,30 +56,30 @@ function open(){fit();refresh();run()}
 /* ---------- ลำดับการอัญเชิญ ---------- */
 function summon(n){
   if(seq)return;                                              // กันกดซ้ำ
-  const cost=n==10?COST10:COST1;if(!(S.gems>=cost)){toast('💎 เพชรไม่พอ! ต้องใช้ '+cost+' เพชร');return}
+  const cost=n==10?COST10:COST1;if(!(S.gems>=cost)){window.Snd&&Snd.sfx('deny');toast('💎 เพชรไม่พอ! ต้องใช้ '+cost+' เพชร');return}
   const res=pull(n,window.DEBUG_FORCE);if(!res)return;        // หักเพชร + ตัดสินผล + บันทึกทันที
   seq={res,n,ph:'charge',t:0,shown:0,next:0};
   $('gUI').classList.add('busy');$('gSeq').classList.remove('hidden');$('gOk').classList.add('hidden');$('gSkip').classList.remove('hidden');
-  const g=$('gCards');g.innerHTML='';g.className='gcards '+(n==10?'n10':'n1');refresh();run()}
+  const g=$('gCards');g.innerHTML='';g.className='gcards '+(n==10?'n10':'n1');refresh();run();if(window.Snd)Snd.sfx('charge')}
 function step(){const s=seq;
   if(s.ph==='charge'){$('gBan').classList.toggle('shake',s.t>CHARGE-.6&&s.t<CHARGE);
     if(s.t>=CHARGE){$('gBan').classList.remove('shake');flash();s.ph='reveal';s.t=CHARGE;s.rt=0}}
   else if(s.ph==='reveal'){s.rt+=0;const gap=s.n==10?.45:.6,el=s.t-CHARGE-FLASH;
     while(s.shown<s.res.length&&el>=s.shown*gap){addCard(s.res[s.shown],s.shown,0);s.shown++}
     if(s.shown>=s.res.length&&el>=(s.res.length-1)*gap+.6)finish()}}
-function flash(){const f=$('gFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+function flash(){window.Snd&&Snd.sfx('flash');const f=$('gFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 function addCard(r,i,delay){const c=r.c,d=document.createElement('div');d.className='gc r-'+c.r;d.style.setProperty('--d',delay+'s');
   d.innerHTML='<div class="gspk"></div><div class="gport"><img alt=""><img class="gglow" alt=""></div><div class="gplate"><span></span></div><div class="gring"></div><b class="gnm"></b><small class="gtag"></small>';
   const im=d.querySelectorAll('img');im[0].src=portraitURL(c,seq&&seq.n==1);im[1].src=uiSrc('glow_frame_'+c.r);
   d.querySelector('.gplate').style.backgroundImage='url('+uiSrc('plate_'+c.r)+')';d.querySelector('.gplate span').textContent=RARN[c.r];
   d.querySelector('.gnm').textContent=c.n;d.querySelector('.gtag').textContent=r.isNew?'':r.tag;
   if(r.isNew){const nw=document.createElement('div');nw.className='gnew';nw.innerHTML='<img alt=""><span>NEW</span>';nw.querySelector('img').src=uiSrc('ribbon_new');d.appendChild(nw)}
-  const g=$('gCards');g.appendChild(d);
+  const g=$('gCards');g.appendChild(d);if(window.Snd&&!g.classList.contains('instant')){Snd.sfx('card_'+c.r);if(r.isNew)setTimeout(()=>Snd.sfx('new'),120)}
   // พุ่งออกมาจากเครื่อง: ระยะจากตำแหน่งการ์ดไปยังลูกแก้ว
   const br=$('gBan').getBoundingClientRect(),cr=d.getBoundingClientRect();
   d.style.setProperty('--fx',(br.left+br.width*crystal.cx-(cr.left+cr.width/2))+'px');d.style.setProperty('--fy',(br.top+br.height*crystal.cy-(cr.top+cr.height/2))+'px')}
 /* ข้าม: ไปสถานะสุดท้ายทันที (การ์ดครบ ไม่มีดีเลย์) */
-function skip(){const s=seq;if(!s||s.ph==='done')return;$('gBan').classList.remove('shake');
+function skip(){const s=seq;if(!s||s.ph==='done')return;window.Snd&&Snd.sfx('flash');$('gBan').classList.remove('shake');
   const g=$('gCards');g.classList.add('instant');while(s.shown<s.res.length){addCard(s.res[s.shown],s.shown,0);s.shown++}
   s.ph='reveal';s.t=Math.max(s.t,CHARGE);finish()}
 function finish(){const s=seq;if(!s)return;s.ph='done';$('gSkip').classList.add('hidden');$('gOk').classList.remove('hidden')}
