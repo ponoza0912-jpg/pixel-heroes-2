@@ -45,7 +45,7 @@ const RUN={
     const u=Auth.user;if(!u)throw new FlowError('ยังไม่ได้เข้าสู่ระบบ','noauth');
     if(gameLoaded){if(loadedUid!==u.uid){location.reload();return}return}
     window.PH_SAVE_KEY='phero5_u_'+u.uid; // เซฟในเครื่องแยกตามผู้เล่น
-    await loadScript('js/game.js?v=6.0');await loadScript('js/gameui.js?v=6.0');await loadScript('js/gacha.js?v=6.0');
+    await loadScript('js/game.js?v=6.8');await loadScript('js/gameui.js?v=6.8');await loadScript('js/gacha.js?v=6.8');
     if(typeof startGame!=='function'||typeof loadSave!=='function')throw new FlowError('ไฟล์เกมโหลดแล้วแต่ทำงานไม่ครบ (ระบบเกมไม่พร้อม)','broken');
     gameLoaded=true;loadedUid=u.uid},
   async cloud(){

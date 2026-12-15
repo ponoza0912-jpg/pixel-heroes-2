@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Press+Start+2P&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/title.css?v=6.0">
-<link rel="stylesheet" href="css/ui.css?v=6.0">
+<link rel="stylesheet" href="css/title.css?v=6.8">
+<link rel="stylesheet" href="css/ui.css?v=6.8">
 <script>window.PHFB=new Promise(function(res,rej){window.__fbRes=res;window.__fbRej=rej});window.PHFB.catch(function(){});</script>
 </head>
 <body class="title-mode">
@@ -23,7 +23,7 @@
 
   <!-- TITLE -->
   <section id="scTitle" class="scr on">
-    <small class="ver">เวอร์ชัน 6.0</small>
+    <small class="ver">เวอร์ชัน 6.8</small>
     <div id="acctChip" class="chip hidden"></div>
     <div class="tr"><button id="soundBtn" class="rbtn snd" type="button" aria-label="เปิดหรือปิดเสียง"><span id="soundIcon">🔇</span><span id="soundText">เสียง: ปิด</span></button><button id="settingsBtn" class="rbtn gear" type="button" aria-label="ตั้งค่า"></button></div>
     <div class="logo"><h1><span>PIXEL</span><span>HEROES</span></h1></div>
@@ -65,7 +65,7 @@
       <div class="ptitle tt">จัดทีม</div>
       <button class="tab tab1" id="tTab1" type="button">ทีม 1</button><button class="tab tab2" id="tTab2" type="button">ทีม 2</button><button class="tab tab3" id="tTab3" type="button">ทีม 3</button>
       <button class="sl sl1" id="tSlot0" type="button"></button><button class="sl sl2" id="tSlot1" type="button"></button><button class="sl sl3" id="tSlot2" type="button"></button><button class="sl sl4" id="tSlot3" type="button"></button>
-      <p class="rowhint"><b class="f">แถวหน้า</b> ยืนใกล้ศัตรู ศัตรูส่วนใหญ่จะโจมตีก่อน — เหมาะกับแทงค์ · <b class="b">แถวหลัง</b> ปลอดภัยกว่า — เหมาะกับผู้รักษา (แต่นักดาบศัตรูชอบเล็งตัวท้ายสุด)</p>
+      <p class="rowhint"><b class="f">แถวหน้า</b> ยืนใกล้ศัตรู ศัตรูส่วนใหญ่จะโจมตีก่อน — เหมาะกับแทงค์ · <b class="b">แถวหลัง</b> ปลอดภัยกว่า — เหมาะกับนักเวท นักยิง และซัพพอร์ต (แต่นักรบและนักยิงฝั่งศัตรูชอบเล็งตัวท้ายสุด)</p>
       <button class="lbtn purple swap" id="tSwap" type="button" aria-label="สลับตำแหน่ง">⇄ สลับตำแหน่ง</button>
       <button class="lbtn gold ok" id="tOk" type="button" aria-label="ยืนยันจัดทีม">✔ ยืนยันทีม</button>
     </div>
@@ -78,7 +78,7 @@
     <div id="bagPanel" class="panel">
       <div class="ptitle bt">กระเป๋า</div>
       <div class="btabs"><button class="btab on" data-t="c" type="button" aria-label="ตัวละคร"><span>ตัวละคร</span></button><button class="btab" data-t="i" type="button" aria-label="ไอเทม"><span>ไอเทม</span></button><button class="btab" data-t="s" type="button" aria-label="เศษตัวละคร"><span>เศษตัวละคร</span></button></div>
-      <button class="flt f1 on" data-f="0" type="button"><i>▦</i>ทั้งหมด</button><button class="flt f2" data-f="1" type="button"><i>⚔️</i>สายสู้</button><button class="flt f5" data-f="4" type="button"><i>🛡️</i>แทงค์</button><button class="flt f3" data-f="2" type="button"><i>🔮</i>เวท</button><button class="flt f4" data-f="3" type="button"><i>💚</i>ซัพพอร์ต</button>
+      <button class="flt f1 on" data-f="0" type="button"><i>▦</i>ทั้งหมด</button><button class="flt f2" data-f="1" type="button"><i>⚔️</i>นักรบ</button><button class="flt f6" data-f="2" type="button"><i>🏹</i>นักยิง</button><button class="flt f5" data-f="3" type="button"><i>🛡️</i>แทงค์</button><button class="flt f3" data-f="4" type="button"><i>🔮</i>นักเวท</button><button class="flt f4" data-f="5" type="button"><i>💚</i>ซัพพอร์ต</button>
       <div class="grid" id="bGrid"></div>
       <div class="prev" id="bPrev"></div>
       <div class="cov cov1"></div><div class="cov cov2"></div>
@@ -99,13 +99,13 @@
       <div class="gban" id="gBan"><canvas id="gCv" width="540" height="600"></canvas><div class="gframe"></div><button id="gIdx" class="ghelp" type="button" aria-label="อัตราการสุ่มและรายชื่อตัวละคร"></button></div>
       <div class="gcd"><span>เหลือเวลา 6 วัน 23 ชั่วโมง</span></div>
       <p class="gpity" id="gPity"></p>
-      <div class="gbt"><button class="gsum blue" id="gP1" type="button"><span>อัญเชิญ x1</span><b>100</b></button><button class="gsum gold" id="gP10" type="button"><span>อัญเชิญ x10</span><b>900</b></button></div>
+      <div class="gbt"><button class="gsum blue" id="gP1" type="button"><span>อัญเชิญ x1</span><b>300</b></button><button class="gsum gold" id="gP10" type="button"><span>อัญเชิญ x10</span><b>2700</b></button></div>
     </div>
     <div class="gseq hidden" id="gSeq"><div class="gcards" id="gCards"></div><button class="gskip" id="gSkip" type="button"><span>ข้าม</span></button><button class="gok hidden" id="gOk" type="button"><span>ยืนยัน</span></button></div>
     <div class="gflash" id="gFlash"></div>
   </section>
 
-  <div id="mDetail" class="mdl"></div><div id="mResult" class="mdl"></div><div id="mIndex" class="mdl"></div>
+  <div id="mDetail" class="mdl"></div><div id="mResult" class="mdl"></div><div id="mIndex" class="mdl"></div><div id="mProfile" class="mdl"></div><div id="mNick" class="mdl"></div>
   <div id="uiToast"></div><div id="uiTut" class="hidden"></div>
 </div>
 
@@ -194,16 +194,16 @@
 
 </div>
 
-<script src="assets1/manifest.js?v=6.0"></script>
-<script src="js/chars.js?v=6.0"></script>
-<script src="js/audio.js?v=6.0"></script>
-<script src="js/sprites.js?v=6.0"></script>
-<script src="js/debug.js?v=6.0"></script>
+<script src="assets1/manifest.js?v=6.8"></script>
+<script src="js/chars.js?v=6.8"></script>
+<script src="js/audio.js?v=6.8"></script>
+<script src="js/sprites.js?v=6.8"></script>
+<script src="js/debug.js?v=6.8"></script>
 <script type="module" src="js/firebase-adapter.js"></script>
-<script src="js/title.js?v=6.0"></script>
-<script src="js/cloudsave.js?v=6.0"></script>
-<script src="js/auth.js?v=6.0"></script>
-<script src="js/flow.js?v=6.0"></script>
+<script src="js/title.js?v=6.8"></script>
+<script src="js/cloudsave.js?v=6.8"></script>
+<script src="js/auth.js?v=6.8"></script>
+<script src="js/flow.js?v=6.8"></script>
 <script>Title.init();Title.show();Auth.boot();</script>
 </body>
 </html>

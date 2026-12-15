@@ -21,6 +21,10 @@ const b64=s=>{const b=new TextEncoder().encode(s);let t='';b.forEach(x=>t+=Strin
 const unb64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const r=atob(t),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new TextDecoder('utf-8',{fatal:true}).decode(u)};
 const enc=d=>{const p=b64(canon({k:'phero5',v:SCHEMA,d}));return 'PH1.'+p+'.'+fnv(p)};
 // strict=true: นำเข้าจากภายนอก (ข้อมูลไม่ครบ/ผิดต้องปฏิเสธ), strict=false: อ่านเซฟเก่าในเครื่อง (ซ่อม/ย้ายข้อมูลให้มากที่สุด)
+/* ชื่อในเกม: 2–12 ตัวอักษร ตัดอักขระควบคุม/สัญลักษณ์ HTML ออก */
+const RENAME_COST=5000;
+function cleanName(s){return String(s==null?'':s).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f<>"'`\\]/g,'').replace(/\s+/g,' ').trim()}
+function nameOk(s){const n=Array.from(s).length;return n>=2&&n<=12}
 function normalize(o,strict){
 if(!o||typeof o!='object'||Array.isArray(o))return{err:'ข้อมูลไม่ใช่รูปแบบเซฟของเกม'};
 const w=[],fixed=[];
@@ -59,8 +63,11 @@ if(!rt)T['1']=team.slice();else if(!rt[String(at)])T[String(at)]=team.slice();
 r.teams=T;r.activeTeam=at;team=T[String(at)].slice()}
 r.v=SCHEMA;r.own=own;r.team=team;{const sh={},src=(o.shards&&typeof o.shards=='object'&&!Array.isArray(o.shards))?o.shards:{};for(const k of Object.keys(src)){const v=src[k];if(CH[+k]&&/^\d{1,4}$/.test(k)&&typeof v=='number'&&isFinite(v)&&v>0)sh[k]=Math.min(1e6,Math.floor(v))}r.shards=sh}
 {const mp=(src,f)=>{const out={};if(src&&typeof src=='object'&&!Array.isArray(src))for(const k of Object.keys(src)){const v=src[k];if(CH[+k]&&/^\d{1,4}$/.test(k)&&typeof v=='number'&&isFinite(v)){const q=f(Math.floor(v));if(q!=null)out[k]=q}}return out};
- r.lv=mp(o.lv,v=>v>1?Math.min(LV_CAP,v):null);r.xp=mp(o.xp,v=>v>0?Math.min(1e7,v):null)}r.pity=num('pity',0,59,0);
+ r.lv=mp(o.lv,v=>v>1?Math.min(LV_CAP,v):null);r.xp=mp(o.xp,v=>v>0?Math.min(1e7,v):null)}r.pity=num('pity',0,PITY-1,0);
 r.tut=o.tut===undefined?(Object.keys(own).length?3:0):num('tut',0,3,0);
+{const nm=typeof o.name=='string'?cleanName(o.name):'';if(nm&&nameOk(nm))r.name=nm;else{delete r.name;if(o.name!==undefined)w.push('ชื่อในเกมไม่ถูกต้อง ต้องตั้งใหม่')}
+ if(Number.isInteger(o.avatar)&&(o.avatar+'') in own)r.avatar=o.avatar;else delete r.avatar;
+ if(Number.isInteger(o.nameN)&&o.nameN>0)r.nameN=Math.min(1e6,o.nameN);else delete r.nameN}
 return{data:r,warns:w,fixed,changed:canon(r)!==canon(o)}
 }catch(e){return{err:e.message}}}
 function dec(code){code=String(code||'').replace(/\s+/g,'');
@@ -155,6 +162,7 @@ function mkUnit(c,side,o){return Object.assign({d:c,side,cd:Math.random(),n:0,fa
 function mkEnemy(c,boss,w){const bs=RB[c.role],hp=bs[0]*.85*Math.pow(1.13,w-1)*(boss?8:1),at=bs[1]*.75*Math.pow(1.1,w-1)*(boss?1.6:1);
   return mkUnit(c,1,{hp,mh:hp,atk:at,spd:bs[2]*(boss?.7:.85),boss})}
 function startWave(){FX=[];TX=[];BF=[];PT=[];DQ=[];U=[];if(!S.team.some(x=>x!=null)){hud();draw_team();return}
+if(S.wave%5==0&&window.showBanner)window.showBanner('boss');
 S.team.forEach((id,i)=>{if(id==null||!CH[id])return;const c=CH[id],s=stat(c,S.own[id]||1,lvOf(id));U.push(mkUnit(c,0,{hp:s.hp,mh:s.hp,atk:s.atk,spd:s.spd,slot:i,tid:id,star:starsOf(id),lv:lvOf(id)}))});
 const b=S.wave%5==0,w=S.wave,pl=CH.slice().sort(()=>Math.random()-.5);
 if(b){const bo=mkEnemy(pl[0],1,w);bo.slot=0;U.push(bo);for(let i=0;i<Math.min(2,w);i++){const e=mkEnemy(pl[(i+1)%pl.length],0,w);e.slot=i+2;U.push(e)}}
@@ -171,7 +179,7 @@ const mid=u=>u.y-u.h*.5;
 function setSt(u,s){u.st=s;u.stT=0}
 function knock(t,u,px){t.kb=(t.side?1:-1)*px}
 /* ความเสียหาย: ถ้าเป้าหมายกำลังใช้ปราการเหล็ก (taunt) ลดความเสียหาย 50% และแสดงประกายโล่ */
-function hit(u,t,m){if(!t||t.hp<=0)return;let d=Math.max(1,Math.round(u.atk*m*(.9+Math.random()*.2)));
+function hit(u,t,m){if(!t||t.hp<=0)return;let d=Math.max(1,Math.round(u.atk*m*(u.buf>0?1+(u.bufA||0):1)*(.9+Math.random()*.2)));
 if(t.taunt>0){d=Math.max(1,Math.round(d*(1-(t.cut||.5))));BF.push({k:'fx',key:'guard_spark',x:t.x,y:mid(t),t:.3,T:.3,s:t.k*.9})}
 t.hp-=d;t.fl=.15;knock(t,u,8);window.Snd&&Snd.sfx(t.taunt>0?'spark':'hit');say(t.x,t.y-t.h-18,d,t.side?'#fff':'#f66');
 if(t.hp<=0){t.hp=0;setSt(t,'dead');t.taunt=0;if(t.side){const r=t.boss?30:2;S.gems+=r;hud();save()}}}
@@ -181,7 +189,7 @@ function ring(x,y,col,d=0){after(d,()=>{BF.push({k:'ring',x,y,t:.4,T:.4,col});sp
 const alive=s=>U.filter(x=>x.side==s&&x.hp>0);
 /* เป้าหมาย: ถ้าฝั่งตรงข้ามมีผู้ยั่วยุ (taunt) → ตีตัวนั้นเสมอ (สกิลเป้าเดี่ยว/โจมตีปกติ) */
 const taunter=foes=>foes.find(f=>f.taunt>0);
-function pick(u,foes){const tt=taunter(foes);if(tt)return tt;return u.d.role=='s'?foes[foes.length-1]:foes[0]}
+function pick(u,foes){const tt=taunter(foes);if(tt)return tt;return (u.d.role=='w'||u.d.role=='a')?foes[foes.length-1]:foes[0]}
 function lowestAllies(fr,n){return fr.filter(f=>f.hp>0).sort((a,b)=>(a.hp/a.mh)-(b.hp/b.mh)||a.hp-b.hp).slice(0,n)}
 const trig=(u,fr)=>(fr-1)/u.d.fps.skill;      // เวลาถึงเฟรมทริกเกอร์ (เฟรมที่ fr นับจาก 1)
 /* ---------- สกิล ---------- */
@@ -199,12 +207,43 @@ else if(sk.id==='blossom'){after(trig(u,sk.trig),()=>{lowestAllies(alive(u.side)
   BF.push({k:'fly',key:'heal_orb',fr:0,x:hx,y:hy,tx:f.x,ty:mid(f),t:T2,T:T2,s:u.k*.7});
   after(T2,()=>{if(f.hp<=0)return;BF.push({k:'fx',key:'heal_ring',x:f.x,y:f.y,t:.8,T:.8,s:f.k*.9,under:true});
     BF.push({k:'fx',key:'heal_burst',x:f.x,y:f.y,t:.8,T:.8,s:f.k*.85});BF.push({k:'fx',key:'heal_orb',x:f.x,y:mid(f),t:.3,T:.3,s:f.k*.8,from:1});heal(u,f,sk.mult*P)})})})}
+else if(sk.id==='aqua_burst'){after(trig(u,sk.trig),()=>{const fs=alive(1-u.side);if(!fs.length)return;const t=pick(u,fs),T2=.35;
+  const near=fs.filter(f=>f!==t).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,(sk.targets||2)-1);
+  shoot('mizu_orb',u,t,T2,.7);after(T2,()=>{[t,...near].forEach(tg=>{if(tg.hp<=0)return;BF.push({k:'fx',key:'mizu_splash',x:tg.x,y:tg.y,t:.6,T:.6,s:tg.k*.9});hit(u,tg,sk.mult*P);sparks(tg.x,mid(tg),'#8df',8)});SH=.3})})}
+else if(sk.id==='meteor_fall'){after(trig(u,sk.trig),()=>{alive(1-u.side).forEach((f,i)=>{const T2=.42;after(i*.12,()=>{
+  BF.push({k:'mfx',key:'hinoka_meteor',x0:f.x-150,y0:f.y-340,x1:f.x-10,y1:f.y-50,t:T2,T:T2,s:f.k*.9,rot:0});
+  after(T2,()=>{if(f.hp<=0)return;BF.push({k:'fx',key:'hinoka_blast',x:f.x,y:f.y+4,t:.6,T:.6,s:f.k});hit(u,f,sk.mult*P);sparks(f.x,mid(f),'#fa4',10);SH=.3;
+    if(sk.burn)after(.8,()=>{if(f.hp>0){hit(u,f,sk.mult*P*sk.burn);sparks(f.x,mid(f),'#f73',5)}})})})})})}
+else if(sk.id==='maple_rain'){after(trig(u,sk.trig),()=>{const n=sk.hits||2,fis=n>=3?[2,4,6]:[3,6],T2=.9;
+  alive(1-u.side).forEach(f=>{BF.push({k:'fx',key:'kaede_rain',x:f.x,y:f.y+4,t:T2,T:T2,s:f.k*.95});
+    fis.forEach(fi=>after(T2*fi/8,()=>{if(f.hp>0){hit(u,f,sk.mult*P);sparks(f.x,mid(f),'#fb6',5)}}))});SH=.3})}
+else if(sk.id==='blizzard'){after(trig(u,sk.trig),()=>{const T2=.9;alive(1-u.side).forEach(f=>{BF.push({k:'fx',key:'yuki_blizzard',x:f.x,y:f.y+4,t:T2,T:T2,s:f.k*.95});
+  after(T2*.55,()=>{if(f.hp<=0)return;hit(u,f,sk.mult*P);f.slow=sk.dur||3;f.slowA=sk.slow||.3;BF.push({k:'fx',key:'yuki_spike',x:f.x,y:f.y+4,t:.5,T:.5,s:f.k*.7});sparks(f.x,mid(f),'#bdf',8)})});SH=.3})}
+else if(sk.id==='dragon_wave'){after(trig(u,sk.trig),()=>{const fs=alive(1-u.side);if(!fs.length)return;
+  const sx=u.x+(u.side?-40:40)*u.k,sy=mid(u),cx=fs.reduce((a,f)=>a+f.x,0)/fs.length,cy=fs.reduce((a,f)=>a+mid(f),0)/fs.length;
+  let dx=cx-sx,dy=cy-sy;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const ex=cx+dx*170,ey=cy+dy*170,len=Math.hypot(ex-sx,ey-sy),T2=.7;
+  BF.push({k:'mfx',key:'ryuka_dragon',x0:sx,y0:sy,x1:ex,y1:ey,t:T2,T:T2,s:u.k*1.3,rot:Math.atan2(dy,dx)});
+  fs.forEach(f=>{const p=Math.max(0,Math.min(1,((f.x-sx)*dx+(mid(f)-sy)*dy)/len));after(T2*p,()=>{if(f.hp<=0)return;hit(u,f,sk.mult*P);BF.push({k:'fx',key:'ryuka_impact',x:f.x,y:f.y+4,t:.5,T:.5,s:f.k*.8});sparks(f.x,mid(f),'#5fd',8)})});SH=.4})}
+else if(sk.id==='star_fall'){after(trig(u,sk.trig),()=>{alive(u.side).forEach(f=>{f.buf=sk.dur||5;f.bufA=sk.buff||.2});
+  alive(1-u.side).forEach((f,i)=>{const T2=.45;after(i*.1,()=>{BF.push({k:'mfx',key:'tsuku_star',x0:f.x+130,y0:f.y-340,x1:f.x+10,y1:mid(f),t:T2,T:T2,s:f.k*1.1,rot:0});
+    after(T2,()=>{if(f.hp<=0)return;BF.push({k:'fx',key:'tsuku_burst',x:f.x,y:mid(f),t:.6,T:.6,s:f.k*.9});hit(u,f,sk.mult*P);sparks(f.x,mid(f),'#fd8',10);SH=.35})})})})}
 else if(sk.id==='iron_bulwark'){after(trig(u,sk.trig),()=>{if(u.hp<=0)return;const fresh=!(u.taunt>0);u.taunt=sk.dur||4;u.cut=sk.dmgCut||.5;if(fresh)u.dome=0;
   BF.push({k:'fx',key:'guard_shock',x:u.x,y:u.y+4,t:.55,T:.55,s:u.k*1.1,under:true});SH=.3})}}
+/* ยิงกระสุนเอฟเฟกต์จากตัวผู้ใช้ไปที่เป้าหมาย (หมุนตามทิศ; ลูกไฟของฮิโนกะเป็นภาพเฉียงลง ~0.6 rad) */
+function shoot(key,u,t,T2,sc){const sx=u.x+(u.side?-34:34)*u.k,sy=mid(u),tx=t.x,ty=mid(t);
+  BF.push({k:'mfx',key,x0:sx,y0:sy,x1:tx,y1:ty,t:T2,T:T2,s:u.k*sc,rot:Math.atan2(ty-sy,tx-sx)-({hinoka_meteor:.6,tsuku_star:2.36}[key]||0)})}
 /* ---------- โจมตีปกติ (ใช้ตัวช่วยเดิม: slash / เส้น / ลูกพลัง / ประกาย) ย้อมสีตามตัวละคร ---------- */
 function normalAttack(u,t,fr){const id=u.d.key,at=2/u.d.fps.attack; // ตีโดนที่เฟรม 3
 if(id==='healer'){if(u.n%2==0){const f=lowestAllies(fr,1)[0];after(at,()=>{if(f&&f.hp>0){heal(u,f,1.6);ring(f.x,mid(f),'#ffe28a')}})}
   else after(at,()=>{if(t.hp<=0)return;const T2=.28;window.Snd&&Snd.sfx('tal');BF.push({k:'tal',x:u.x+(u.side?-30:30)*u.k,y:mid(u),tx:t.x,ty:mid(t),t:T2,T:T2,s:u.k});after(T2,()=>{hit(u,t,.8);sparks(t.x,mid(t),'#ffd36a',8)})});return}
+if(id==='ryuka'){after(at,()=>{if(t.hp<=0)return;window.Snd&&Snd.sfx('heavy');BF.push({k:'slash',x:t.x,y:mid(t),t:.3,T:.3,col:'#dffff6',glow:'#2dc',s:t.k*1.1,flip:!!u.side});
+  BF.push({k:'fx',key:'ryuka_impact',x:t.x,y:t.y+4,t:.4,T:.4,s:t.k*.5});hit(u,t,1)});return}
+const PJ={mizu:['water','mizu_orb',.42,'mizu_splash'],hinoka:['fire','hinoka_meteor',.42,'hinoka_blast'],kaede:['arrow','kaede_arrow',.5,null],
+  yuki:['ice','yuki_frost',.16,'yuki_spike'],tsukuyomi:['star','tsuku_star',.4,'tsuku_burst']}[id];
+if(PJ){after(at,()=>{if(t.hp<=0)return;const T2=id==='kaede'?.22:.3;
+  window.Snd&&Snd.sfx(PJ[0]);shoot(PJ[1],u,t,T2,PJ[2]);
+  after(T2,()=>{if(t.hp<=0)return;if(PJ[3])BF.push({k:'fx',key:PJ[3],x:t.x,y:PJ[3]==='tsuku_burst'?mid(t):t.y,t:.45,T:.45,s:t.k*(PJ[3]==='tsuku_burst'?.35:.45)});
+    else sparks(t.x,mid(t),'#fc6',6);hit(u,t,1)})});return}
 after(at,()=>{if(t.hp<=0)return;
   window.Snd&&Snd.sfx(id==='hero'?'slash':id==='rival'?'katana':'bash');
   if(id==='hero'){BF.push({k:'slash',x:t.x,y:mid(t),t:.3,T:.3,col:'#d8fbff',glow:'#4cf',s:t.k,flip:!!u.side});sparks(t.x,mid(t),'#bff',6)}
@@ -217,7 +256,7 @@ u.sg=(u.sg||0)+1;setSt(u,'attack');u.ox=(u.d.role=='h'?6:16);normalAttack(u,pick
 function tick(dt){T+=dt;if(!U.length)return;
 U.forEach(u=>{u.stT+=dt;if(u.hp<=0){u.fade-=dt*1.4;return}
   if((u.st=='attack'&&u.stT>u.d.frames.attack/u.d.fps.attack+.05)||(u.st=='skill'&&u.stT>u.d.frames.skill/u.d.fps.skill+.08))setSt(u,'idle');
-  u.cd+=dt*u.spd;if(u.cd>=1.4){u.cd=0;act(u)}u.ox*=Math.pow(.004,dt);u.kb*=Math.pow(.002,dt);if(u.fl>0)u.fl-=dt;
+  u.cd+=dt*u.spd*(u.slow>0?1-(u.slowA||0):1);if(u.cd>=1.4){u.cd=0;act(u)}if(u.slow>0)u.slow-=dt;if(u.buf>0)u.buf-=dt;u.ox*=Math.pow(.004,dt);u.kb*=Math.pow(.002,dt);if(u.fl>0)u.fl-=dt;
   if(u.taunt>0){u.taunt=Math.max(0,u.taunt-dt);u.dome+=dt;if(!u.taunt)u.domeOut=.3}if(u.domeOut>0)u.domeOut-=dt});
 FX.forEach(f=>f.t-=dt);FX=FX.filter(f=>f.t>0);BF.forEach(b=>b.t-=dt);BF=BF.filter(b=>b.t>0);PT.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt});PT=PT.filter(p=>p.t>0);DQ.forEach(q=>q.t-=dt);const dn=DQ.filter(q=>q.t<=0);DQ=DQ.filter(q=>q.t>0);dn.forEach(q=>q.f());SH=Math.max(0,SH-dt);FL=Math.max(0,FL-dt*2);TX.forEach(t=>{t.y-=24*dt;t.a-=dt*1.1});TX=TX.filter(t=>t.a>0);
 if(lock)return;
@@ -225,6 +264,7 @@ const pa=U.some(u=>u.side==0&&u.hp>0),ea=U.some(u=>u.side==1&&u.hp>0);
 if(!ea){lock=1;const r=30+S.wave*6+(S.wave%5==0?50:0),xg=waveXP(S.wave);S.gems+=r;window.Snd&&Snd.sfx('win');
   // XP ให้ตัวละครทุกตัวในทีม (รวมตัวที่ล้ม) + ป้าย LEVEL UP
   const ups=[];U.filter(u=>u.side==0).forEach(u=>{const n=addXP(u.tid,xg);if(n){ups.push(u.d.n+' Lv'+lvOf(u.tid));say(u.x,u.y-u.h-44,'LEVEL UP!','#7dff7a');BF.push({k:'fx',key:'lvup_pillar',x:u.x,y:u.y+4,t:1,T:1,s:u.k*1.1});BF.push({k:'fx',key:'lvup_burst',x:u.x,y:mid(u),t:.6,T:.6,s:u.k*.9})}});
+  if(window.showBanner)window.showBanner('victory');
   const msg='ผ่านด่าน '+S.wave+'!<br>💎 +'+r+' · ⭐ XP +'+xg;if(window.rewardToast)window.rewardToast(msg,ups);else toast(msg);S.wave++;S.best=Math.max(S.best,S.wave);save();hud();setTimeout(startWave,1300)}
 else if(!pa){lock=1;window.Snd&&Snd.sfx('lose');const reached=S.wave;S.wave=1;save();hud();if(typeof window.showDefeat==='function')window.showDefeat(reached,S.best,()=>startWave());else{toast('แพ้แล้ว! ไปได้ถึงเวฟ '+reached+'<br>กลับไปเริ่มเวฟ 1 ใหม่');setTimeout(startWave,2400)}}}
 function toast(h){const t=$('toast');t.innerHTML=h;t.style.display='block';setTimeout(()=>t.style.display='none',1200)}
@@ -233,7 +273,7 @@ function fxFrame(b,loopFrom){const m=fxInfo(b.key);if(!m)return 0;const p=1-b.t/
 function drawBF(b,under){if(!!b.under!==under)return;const p=1-b.t/b.T;g.save();
 if(b.k=='fx'){drawFx(g,b.key,fxFrame(b),b.x,b.y,b.s||1,{flip:b.flip,alpha:Math.min(1,b.t/b.T*4)})}
 else if(b.k=='mfx'){const x=b.x0+(b.x1-b.x0)*p,y=b.y0+(b.y1-b.y0)*p;drawFx(g,b.key,fxFrame(b),x,y,b.s||1,{rot:b.rot,alpha:Math.min(1,b.t/b.T*5)})}
-else if(b.k=='fly'){const q=Math.min(1,p),x=b.x+(b.tx-b.x)*q,y=b.y+(b.ty-b.y)*q-Math.sin(q*Math.PI)*40;drawFx(g,b.key,b.fr||0,x,y,b.s||1)}
+else if(b.k=='fly'){const q=Math.min(1,p),x=b.x+(b.tx-b.x)*q,y=b.y+(b.ty-b.y)*q-Math.sin(q*Math.PI)*40;drawFx(g,b.key,b.fr||0,x,y,b.s||1,{flip:b.flip})}
 else if(b.k=='tal'){const q=Math.min(1,p),x=b.x+(b.tx-b.x)*q,y=b.y+(b.ty-b.y)*q;for(let i=1;i<6;i++){const qq=Math.max(0,q-i*.05);g.globalAlpha=.5-i*.08;g.fillStyle='#ffd36a';g.fillRect(b.x+(b.tx-b.x)*qq-2,b.y+(b.ty-b.y)*qq-2,4,4)}
   g.globalAlpha=1;g.translate(x,y);g.rotate(T*12);g.shadowColor='#ffcf4a';g.shadowBlur=12;g.fillStyle='#fff3c0';g.fillRect(-7*b.s,-10*b.s,14*b.s,20*b.s);g.fillStyle='#e0402a';g.fillRect(-3*b.s,-6*b.s,6*b.s,12*b.s)}
 else if(b.k=='ring'){g.globalAlpha=1-p;g.strokeStyle=b.col;g.lineWidth=5;g.shadowColor=b.col;g.shadowBlur=12;g.beginPath();g.arc(b.x,b.y,8+p*55,0,7);g.stroke()}
@@ -268,6 +308,9 @@ U.forEach(u=>{if(u.fade<=0)return;const a=Math.max(0,u.fade);g.globalAlpha=a;
 BF.forEach(b=>drawBF(b,true));
 U.slice().sort((a,b)=>a.y-b.y).forEach(drawUnit);
 // โดมปราการเหล็ก: เฟรม 1-3 เปิด, วน 4-8 ระหว่างทำงาน, จางออกเมื่อหมดเวลา
+U.forEach(u=>{if(u.fade<=0||u.hp<=0)return;   // บัฟทีม (วงแสงใต้เท้า) / ติดสถานะช้า (เกล็ดหิมะเหนือหัว)
+  if(u.buf>0)drawFx(g,'tsuku_aura',Math.floor(T*10)%7,u.x,u.y+6,u.k*.8,{alpha:Math.min(1,u.buf*2)});
+  if(u.slow>0)drawFx(g,'yuki_frost',Math.floor(T*6)%4,u.x,u.y-u.h-10,u.k*.18,{alpha:Math.min(1,u.slow*2)})});
 U.forEach(u=>{if(!(u.taunt>0||u.domeOut>0)||u.fade<=0)return;const intro=u.dome<.3,f=intro?Math.floor(u.dome/.1):3+Math.floor((u.dome-.3)*10)%5;
   drawFx(g,'guard_dome',u.taunt>0?f:7,u.x,u.y+4,u.k*1.15,{alpha:u.taunt>0?.9:Math.max(0,u.domeOut/.3)})});
 FX.forEach(f=>{g.save();g.strokeStyle=f.col;g.lineWidth=f.w||3;if(f.glow){g.shadowColor=f.glow;g.shadowBlur=14}g.globalAlpha=Math.min(1,f.t*6);g.beginPath();g.moveTo(f.a,f.b);g.lineTo(f.c,f.d);g.stroke();g.restore()});

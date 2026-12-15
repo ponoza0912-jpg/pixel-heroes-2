@@ -8,7 +8,12 @@ function tone(f,d,type,delay,vol){if(!soundOn)return;try{const AC=window.AudioCo
   const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+(delay||0);o.type=type||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const blip=()=>tone(760,.05,'square',0,.025);
 function chime(){tone(523.25,.09,'square',0,.05);tone(659.25,.09,'square',.08,.05);tone(783.99,.09,'square',.16,.05);tone(1046.5,.28,'square',.24,.06)}
-function paintSound(){const l=soundOn?'เสียง: เปิด':'เสียง: ปิด';$('soundIcon').textContent=soundOn?'🔊':'🔇';$('soundText').textContent=l;const s=$('setSound');if(s)s.textContent=l;const m=$('setMusic');if(m&&window.Snd)m.textContent='เพลง: '+(Snd.musicOn?'เปิด':'ปิด')}
+/* ไอคอนเสียง/เพลง: ใช้ภาพ assets3/ui/snd_*, mus_* (ถ้าไม่มี manifest ใช้อีโมจิเดิม) */
+const icoSrc=k=>window.MANIFEST&&MANIFEST.ui&&MANIFEST.ui[k]?MANIFEST.ui[k].src:'';
+function setBtn(el,key,label){if(!el)return;const src=icoSrc(key);el.textContent='';if(src){const im=document.createElement('img');im.className='sico';im.alt='';im.src=src;el.appendChild(im)}el.appendChild(document.createTextNode(label))}
+function paintSound(){const l=soundOn?'เสียง: เปิด':'เสียง: ปิด',ic=$('soundIcon'),src=icoSrc(soundOn?'snd_on':'snd_off');
+  if(src){ic.textContent='';ic.classList.add('img');ic.style.backgroundImage='url('+src+')'}else ic.textContent=soundOn?'🔊':'🔇';
+  $('soundText').textContent=l;setBtn($('setSound'),soundOn?'snd_on':'snd_off',l);const mo=window.Snd?Snd.musicOn:true;if($('setMusic')&&window.Snd)setBtn($('setMusic'),mo?'mus_on':'mus_off','เพลง: '+(mo?'เปิด':'ปิด'))}
 function toggleSound(){soundOn=!soundOn;if(window.Snd)Snd.setSfx(soundOn);else try{localStorage.setItem(PREF,soundOn?'1':'0')}catch(e){}paintSound()}
 function toggleMusic(){if(window.Snd)Snd.setMusic(!Snd.musicOn);paintSound()}
 /* ---------- ฉาก (พิกัดเกม 540xCH_ แนวตั้ง 9:16 วาดบน Canvas ขนาดเดียวกัน) ---------- */
