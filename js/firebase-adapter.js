@@ -38,7 +38,16 @@ const firebaseConfig={
       async createSaveIfMissing(uid,saveData){assertUid(uid);return F.runTransaction(db,async tx=>{const s=await tx.get(saveRef(uid));if(s.exists())return{created:false,saveData:(s.data()||{}).saveData};tx.set(saveRef(uid),{saveData,updatedAt:F.serverTimestamp()});return{created:true}})},
       // เขียนแบบ compare-and-swap: okFn(เอกสารปัจจุบัน|null) ต้องคืน true ถึงจะเขียน ไม่งั้นคืน conflict พร้อมข้อมูลปัจจุบัน
       async writeSave(uid,saveData,okFn){assertUid(uid);return F.runTransaction(db,async tx=>{const s=await tx.get(saveRef(uid));const cur=s.exists()?(s.data()||{}).saveData:null;
-        if(!okFn(cur===undefined?null:cur))return{conflict:true,saveData:cur};tx.set(saveRef(uid),{saveData,updatedAt:F.serverTimestamp()});return{ok:true}})}
+        if(!okFn(cur===undefined?null:cur))return{conflict:true,saveData:cur};tx.set(saveRef(uid),{saveData,updatedAt:F.serverTimestamp()});return{ok:true}})},
+      /* ---- 8.4 จดหมาย/ของขวัญ: players/{uid}/mail/{id} (ส่วนตัว) · mail_all/{id} (ทุกคน) — สิทธิ์ตรวจโดย firestore.rules ---- */
+      async mailList(uid){assertUid(uid);const rows=(q,scope)=>F.getDocs(q).then(r=>r.docs.map(d=>{const x=d.data()||{};delete x.createdAt;return Object.assign(x,{id:d.id,scope})}));
+        const [me,all]=await Promise.all([rows(F.query(F.collection(db,'players',uid,'mail'),F.limit(50)),'me'),rows(F.query(F.collection(db,'mail_all'),F.limit(50)),'all')]);return me.concat(all)},
+      async mailDelete(uid,id){assertUid(uid);await F.deleteDoc(F.doc(db,'players',uid,'mail',id))},
+      async adminSend(target,mail){const col=target==='ALL'?F.collection(db,'mail_all'):F.collection(db,'players',target,'mail');
+        const r=await F.addDoc(col,Object.assign({},mail,{createdAt:F.serverTimestamp()}));return r.id},
+      async adminPeek(uid){const s=await F.getDoc(saveRef(uid));return s.exists()?(s.data()||{}).saveData||null:null},
+      async adminListAll(){const r=await F.getDocs(F.query(F.collection(db,'mail_all'),F.limit(50)));return r.docs.map(d=>{const x=d.data()||{};delete x.createdAt;return Object.assign(x,{id:d.id})})},
+      async adminDeleteAll(id){await F.deleteDoc(F.doc(db,'mail_all',id))}
     };
     window.__fbRes(api);
   }catch(e){window.__fbRej(e)}

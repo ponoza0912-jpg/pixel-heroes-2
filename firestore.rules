@@ -2,11 +2,30 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // เซฟของผู้เล่น: players/{uid}/saves/main — เข้าถึงได้เฉพาะเจ้าของ UID นั้นเท่านั้น
+    // แอดมิน (ผู้พัฒนา) — ส่งของขวัญได้ ดูเซฟผู้เล่นได้ (อ่านอย่างเดียว) · อีเมลใน Firebase Auth ซ้ำกันไม่ได้
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email == 'papanggon12@gmail.com';
+    }
+
+    // รูปแบบจดหมาย/ของขวัญ: ต้องมีหัวข้อ ข้อความ ของขวัญ เวลา (ห้ามแนบอย่างอื่น)
+    function validMail(d) {
+      return d.keys().hasOnly(['title', 'msg', 'gift', 'at', 'exp', 'createdAt'])
+          && d.keys().hasAll(['title', 'msg', 'gift', 'at', 'createdAt'])
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 60
+          && d.msg is string && d.msg.size() <= 300
+          && d.gift is map
+          && d.gift.keys().hasOnly(['gems', 's1', 's2', 's3', 'shards', 'chars', 'eq'])
+          && d.at is number
+          && (!('exp' in d) || d.exp is number)
+          && d.createdAt == request.time;
+    }
+
+    // เซฟของผู้เล่น: players/{uid}/saves/main — เขียนได้เฉพาะเจ้าของ UID · แอดมินอ่านได้อย่างเดียว (ไว้ตรวจก่อนส่งของ)
     match /players/{uid}/saves/{saveId} {
       allow read: if request.auth != null
-                  && request.auth.uid == uid
-                  && saveId == 'main';
+                  && saveId == 'main'
+                  && (request.auth.uid == uid || isAdmin());
 
       allow create, update: if request.auth != null
                   && request.auth.uid == uid
@@ -22,6 +41,21 @@ service cloud.firestore {
                   && request.resource.data.updatedAt == request.time;
 
       allow delete: if false;
+    }
+
+    // กล่องจดหมายส่วนตัว: แอดมินส่ง · เจ้าของอ่าน/ลบ (ลบ = รับของแล้ว) · แก้ไขไม่ได้
+    match /players/{uid}/mail/{mailId} {
+      allow read, delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin() && validMail(request.resource.data);
+      allow update: if false;
+    }
+
+    // จดหมายถึงทุกคน: ผู้เล่นที่ล็อกอินอ่านได้ (รับแล้วจำไว้ในเซฟตัวเอง) · แอดมินส่ง/ลบ
+    match /mail_all/{mailId} {
+      allow read: if request.auth != null;
+      allow create: if isAdmin() && validMail(request.resource.data);
+      allow delete: if isAdmin();
+      allow update: if false;
     }
 
     // ทุกอย่างอื่นปิดทั้งหมด

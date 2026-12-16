@@ -580,3 +580,36 @@ button.bsr .bcl{width:14cqw}
 .lvc.sel{outline:.7cqw solid #ffe28a;outline-offset:.3cqw;box-shadow:0 0 2.4cqw rgba(255,226,138,.6)}.lvc.done{border-color:#7dff7a}.lvc.done b{color:#c9ffc4}
 .stc.sel{outline:.7cqw solid #ffe28a;outline-offset:.4cqw}
 .runr .rwu{margin:0;color:#7dff7a;font-weight:900;font-size:max(13px,3.8cqw);text-align:center}
+/* 8.4 กล่องจดหมาย · แผงแอดมิน · UID ในโปรไฟล์ */
+.mtop .mailb{grid-row:2;grid-column:1;justify-self:start;position:relative;width:12cqw;aspect-ratio:1;border-radius:3cqw;border:.5cqw solid #e8b04a;background:linear-gradient(180deg,rgba(60,36,140,.95),rgba(20,10,60,.95));cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 .6cqw 0 rgba(0,0,0,.4)}
+.mtop .mailb i{font-style:normal;font-size:max(20px,6.4cqw);line-height:1}
+.mtop .mailb b{position:absolute;right:-1.4cqw;top:-1.4cqw;min-width:4.6cqw;height:4.6cqw;padding:0 1cqw;box-sizing:border-box;border-radius:3cqw;background:#ff2d4a;color:#fff;font-size:max(10px,2.8cqw);display:flex;align-items:center;justify-content:center;border:.4cqw solid #fff}
+.mtop .mailb b:empty{display:none}.mtop .mailb.dot::before{display:none}
+.mtop .mailb.dot{animation:pulse .9s infinite alternate}
+#mMail,#mAdmin{z-index:56}
+.mailr,.admr{max-width:92cqw;max-height:86cqh;overflow-y:auto;gap:2cqw;align-items:stretch}
+.mailr h3,.admr h3{margin:0;text-align:center;color:#ffe28a;font-size:max(16px,5cqw)}
+.mlist{display:flex;flex-direction:column;gap:1.8cqw}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:1cqw 2cqw;align-items:center;background:rgba(10,5,40,.6);border:.35cqw solid rgba(143,107,255,.55);border-radius:2.4cqw;padding:2cqw}
+.mrow .mhd{grid-column:1/-1;display:flex;flex-direction:column}.mrow .mhd b{color:#fff;font-size:max(13px,3.8cqw)}.mrow .mhd small{color:#b9a8ee;font-size:max(9px,2.5cqw)}
+.mrow p{grid-column:1/-1;margin:0;color:#e6dcff;font-size:max(11px,3cqw);line-height:1.45}
+.mrow .lbtn{width:22cqw;font-size:max(12px,3.6cqw);padding:0}
+.gifts{display:flex;flex-wrap:wrap;gap:1cqw}
+.mgc{display:inline-flex;align-items:center;gap:.8cqw;background:rgba(255,255,255,.08);border:.3cqw solid var(--tc,rgba(255,210,74,.6));border-radius:2cqw;padding:.5cqw 1.4cqw;color:#fff;font-size:max(10px,2.8cqw);font-weight:700}
+.mgc img{width:5.4cqw;height:5.4cqw;object-fit:contain}.mgc b{color:var(--tc)}.mgc.ch{border-color:#ffc83a;color:#ffe28a}
+.mailr .rbtns,.admr .rbtns{display:flex;gap:2cqw;justify-content:center;flex-wrap:wrap}.mailr .rbtns .lbtn,.admr .rbtns .lbtn{width:auto;flex:1;min-width:24cqw;padding:0 2cqw;font-size:max(12px,3.4cqw)}
+.adsec{display:flex;flex-wrap:wrap;align-items:center;gap:1.4cqw;color:#e6dcff;font-size:max(11px,3cqw);background:rgba(10,5,40,.5);border-radius:2cqw;padding:1.4cqw 1.8cqw}
+.adsec.col{flex-direction:column;align-items:stretch}.adsec.grid{display:grid;grid-template-columns:repeat(2,1fr)}.adsec.grid label{display:flex;flex-direction:column;gap:.4cqw}
+.adsec input,.adsec select,.adsec textarea{font:inherit;font-size:max(12px,3.2cqw);background:#120a35;color:#fff;border:.3cqw solid #6a52c8;border-radius:1.4cqw;padding:1cqw 1.4cqw;min-width:0}
+.adsec input#adUid{flex:1}.adsec label{display:flex;align-items:center;gap:1cqw}
+.adb{font:inherit;font-size:max(11px,3cqw);font-weight:800;color:#3d1700;background:linear-gradient(#fff1b8,#ffc93a);border:.3cqw solid #fff3b0;border-radius:1.6cqw;padding:1cqw 2.4cqw;cursor:pointer}
+.adb.del{color:#fff;background:linear-gradient(#ff6a7a,#c0203a);border-color:#ffb0b8}
+.adpeek{margin:0;color:#c9ffc4;font-size:max(11px,3cqw);min-height:1em}
+.adall{display:flex;justify-content:space-between;align-items:center;gap:2cqw;border-top:.2cqw solid rgba(143,107,255,.3);padding-top:1cqw}
+.pfUid{display:flex;align-items:center;gap:2cqw;background:rgba(0,0,0,.35);border-radius:2cqw;padding:1.2cqw 2cqw;color:#cbb8ff;font-size:max(10px,2.8cqw);font-weight:800}
+.pfUid code{flex:1;min-width:0;overflow-wrap:anywhere;color:#fff;font-size:max(11px,3cqw);user-select:all;-webkit-user-select:all}
+.pfUid .pfCopy{font:inherit;color:#3d1700;background:linear-gradient(#fff1b8,#ffc93a);border:.3cqw solid #fff3b0;border-radius:1.6cqw;padding:.8cqw 2.4cqw;cursor:pointer}
+.mailr>*,.admr>*,.mlist>*{flex-shrink:0}
+.mgc{flex-direction:row;white-space:nowrap;line-height:1.2}
+.mgc img{display:inline-block!important;width:5.4cqw!important;height:5.4cqw!important;max-width:none!important;margin:0!important;flex:none}
+.adsec.grid label{min-width:0}.adsec.grid input{width:100%;box-sizing:border-box}

@@ -80,6 +80,8 @@ r.tut=o.tut===undefined?(Object.keys(own).length?3:0):num('tut',0,3,0);
  if(Object.keys(eq).length)r.eq=eq;else delete r.eq;
  if(isO(o.daily)&&/^\d{4}-\d{2}-\d{2}$/.test(o.daily.d)){const b={};if(isO(o.daily.b))for(const k of ROLES)if(I(o.daily.b[k],0,99))b[k]=o.daily.b[k];
    r.daily={d:o.daily.d,c:I(o.daily.c,0,99)?o.daily.c:0,b}}else delete r.daily
+ /* 8.4 จดหมายที่รับแล้ว (กันรับซ้ำ): รายการข้อความ 'me:<id>' / 'all:<id>' ไม่เกิน 200 */
+ if(Array.isArray(o.mailGot)){const g=[...new Set(o.mailGot.filter(x=>typeof x==='string'&&/^(me|all):[A-Za-z0-9_-]{1,64}$/.test(x)))].slice(-200);if(g.length)r.mailGot=g;else delete r.mailGot}else delete r.mailGot
  /* 8.3 ความคืบหน้าด่านฟาร์ม: ระดับสูงสุดที่ผ่านแล้ว (ถ้ำ c, บอส b[อาชีพ]) — ต้องผ่าน Lv ก่อนหน้าถึงเล่นระดับถัดไปได้ */
  if(isO(o.prog)){const p={},b={};if(I(o.prog.c,1,CAVE_LV))p.c=o.prog.c;if(isO(o.prog.b))for(const k of ROLES)if(I(o.prog.b[k],1,BOSS_LV))b[k]=o.prog.b[k];
    if(Object.keys(b).length)p.b=b;if(Object.keys(p).length)r.prog=p;else delete r.prog}else delete r.prog}

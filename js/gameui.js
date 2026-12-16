@@ -30,8 +30,8 @@ function go(name){{const bi=$('bgImg');if(bi){const R=window.getRun?getRun():{},
   screen=name;ensureTeams();
   document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===MAP[name]));
   $('stage').dataset.scr=name;$('cv').style.display=name==='battle'?'block':'none';
-  ['mDetail','mResult','mIndex','mProfile','mStage','mRun'].forEach(i=>{const e=$(i);if(e)e.classList.remove('on')});{const md=$('mDefeat');if(md&&name!=='battle'){md.classList.remove('on');md._arm=null}}if(name!=='menu'&&!$('mNick').dataset.first)$('mNick').classList.remove('on');$('picker').classList.add('hidden');
-  if(name==='menu'){const ids=S.team.filter(x=>x!=null);Title.setLineup(ids);Title.setMode('menu');buildMenu()}
+  ['mDetail','mResult','mIndex','mProfile','mStage','mRun','mMail','mAdmin'].forEach(i=>{const e=$(i);if(e)e.classList.remove('on')});{const md=$('mDefeat');if(md&&name!=='battle'){md.classList.remove('on');md._arm=null}}if(name!=='menu'&&!$('mNick').dataset.first)$('mNick').classList.remove('on');$('picker').classList.add('hidden');
+  if(name==='menu'){const ids=S.team.filter(x=>x!=null);Title.setLineup(ids);Title.setMode('menu');buildMenu();if(window.Mail)Mail.refresh()}
   else if(name==='title'){Title.setMode('title')}else Title.setMode('off');
   if(name!=='gacha'&&window.Gacha)Gacha.stop();
   if(name==='team')openTeam();if(name==='bag')openBag();if(name==='gacha')openGacha();if(name==='battle')enterBattle();
@@ -57,16 +57,21 @@ function openNameDlg(first){const m=$('mNick'),cost=first||!(S.nameN>0)?0:RENAME
 window.openNameDlg=openNameDlg;
 /* ===== โปรไฟล์: รูป (เลือกจากตัวละครที่มี) · ชื่อ (แตะเพื่อเปลี่ยน) · เวฟไกลสุด · ทีมปัจจุบัน ===== */
 let PF_RAF=0;
+function selectText(el){try{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}}
 function renderProfile(){const m=$('mProfile'),av=avatarChar(),cost=S.nameN>0?RENAME_COST:0;
   m.innerHTML='<div class="res prof2"><h3>โปรไฟล์</h3><div class="pfTop"><div class="pfAv"></div><div class="pfInfo">'+
    '<button class="pfName" type="button" title="แตะเพื่อเปลี่ยนชื่อ"><span></span><i>✎</i></button><small class="pfCost"></small>'+
    '<div class="pfBest"><div class="pfBadge"><b></b></div><span>เวฟไกลสุด</span></div></div></div>'+
+   '<div class="pfUid"><span>UID</span><code></code><button class="pfCopy" type="button">คัดลอก</button></div>'+
    '<div class="pfSec">ทีมปัจจุบัน (ทีม '+S.activeTeam+')</div><canvas class="pfTeam" width="540" height="300"></canvas>'+
    '<div class="pfSec">รูปโปรไฟล์ <small>(ใช้ได้เฉพาะตัวละครที่มีแล้ว)</small></div><div class="pfGrid"></div>'+
    '<button class="lbtn purple pfClose" type="button">ปิด</button></div>';
   m.querySelector('.pfAv').style.backgroundImage=av?'url('+bigImg(av)+')':'none';
   m.querySelector('.pfName span').textContent=S.name||'ผู้เล่น';m.querySelector('.pfBest b').textContent=S.best;
   m.querySelector('.pfCost').textContent=cost?'เปลี่ยนชื่อ 💎 '+cost.toLocaleString():'เปลี่ยนชื่อครั้งแรกฟรี';
+  {const u=window.__FB&&__FB.currentUser&&__FB.currentUser(),id=u?u.uid:'-',cd=m.querySelector('.pfUid code');cd.textContent=id;
+   m.querySelector('.pfCopy').onclick=()=>{const done=()=>{window.Snd&&Snd.sfx('confirm');toast('คัดลอก UID แล้ว')};
+     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(done,()=>{selectText(cd);toast('กดค้างที่รหัสเพื่อคัดลอก')});else{selectText(cd);toast('กดค้างที่รหัสเพื่อคัดลอก')}}}
   m.querySelector('.pfName').onclick=()=>openNameDlg(false);m.querySelector('.pfClose').onclick=closeProfile;
   const g=m.querySelector('.pfGrid');
   CH.slice().sort((a,b)=>RO[a.r]-RO[b.r]||a.id-b.id).forEach(c=>{const own=!!S.own[c.id],b=document.createElement('button');b.type='button';
@@ -220,6 +225,7 @@ function bind(){if(bound)return;bound=true;
   for(let i=1;i<=3;i++)$('tTab'+i).onclick=()=>{TF.tab=i;TF.ss=-1;renderTeam()};
   for(let i=0;i<4;i++)$('tSlot'+i).onclick=()=>slotTap(i);
   $('tSwap').onclick=()=>{TF.swap=!TF.swap;TF.ss=-1;renderTeam();if(TF.swap)toast('โหมดสลับตำแหน่ง: แตะ 2 ช่องเพื่อสลับกัน')};
+  $('mMailBtn').onclick=()=>{if(window.Mail)Mail.open()};
   $('tOk').onclick=confirmTeam;$('tAuto').onclick=()=>{if(window.Items){Items.autoEquip(TF.draft[String(TF.tab)]);renderTeam()}};$('pkX').onclick=()=>$('picker').classList.add('hidden');
   $('pkRm').onclick=()=>{TF.draft[String(TF.tab)][TF.sel]=null;$('picker').classList.add('hidden');renderTeam()};
   document.querySelectorAll('#bagPanel .flt').forEach(b=>b.addEventListener('click',()=>{BG.f=+b.dataset.f;renderBag()}));
