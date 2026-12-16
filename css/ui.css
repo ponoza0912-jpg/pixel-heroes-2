@@ -469,7 +469,7 @@ button.auto.off small{color:#ffb0b0}
 .runr .rw.big .eqi{width:22cqw}
 .runr .rwn{margin:0;text-align:center;color:#fff;font-weight:700;font-size:max(12px,3.4cqw);line-height:1.5}
 .runr .rwx,.runr .rwl{margin:0;text-align:center;color:#e6dcff;font-size:max(11px,3cqw);line-height:1.5}.runr .rwl{color:#cbb8ff}
-.runr .rbtn{display:flex;gap:2cqw;width:100%}.runr .rbtn .lbtn{flex:1}
+.runr .rbtns{display:flex;gap:2cqw;width:100%}.runr .rbtns .lbtn{flex:1;width:auto;min-width:0;padding:0 2cqw;font-size:max(12px,3.6cqw)}
 .sti{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;object-fit:contain;border-radius:30%}
 span.sti.s1{background:radial-gradient(circle at 35% 35%,#eee,#8a8a96 60%,#4b4b55)}span.sti.s2{background:radial-gradient(circle at 35% 35%,#e6f6ff,#58a8e8 60%,#24508a)}span.sti.s3{background:radial-gradient(circle at 35% 35%,#fff1c4,#c46bff 60%,#5a2390)}
 /* ไอคอนของ: กรอบสีตาม tier + ป้าย T + บวก + ไอคอนอาชีพ */
@@ -572,3 +572,11 @@ button.bsr .bcl{width:14cqw}
 .eqs .eqauto.dot::before{top:-6%;right:-6%}
 .rr .cpv{color:#ffd86a;font-weight:800}
 #teamPanel .tcp .lbtn{min-width:34cqw}#teamPanel .tcp .lbtn.dot::before{top:-10%;right:-2%}
+/* 8.3 เลือกด่าน → ยืนยันก่อนเริ่ม · ระดับที่ผ่านแล้ว/ที่เลือก */
+.stgo{position:sticky;bottom:0;z-index:2;width:100%;box-sizing:border-box;display:flex;align-items:center;gap:2cqw;justify-content:space-between;padding:1.6cqw 2cqw;border-radius:2.4cqw;
+  background:linear-gradient(rgba(60,30,130,.97),rgba(25,10,70,.97));border:.45cqw solid #ffd24a;box-shadow:0 -1cqw 3cqw rgba(0,0,0,.5)}
+.stgo>span{flex:1;min-width:0;color:#fff;font-weight:800;font-size:max(11px,3.2cqw);line-height:1.35;display:flex;flex-wrap:wrap;align-items:center;gap:.8cqw}.stgo em{font-style:normal;font-weight:900}
+.stgo .lbtn{width:34cqw;flex:0 0 auto;font-size:max(12px,3.6cqw);padding:0 2cqw}
+.lvc.sel{outline:.7cqw solid #ffe28a;outline-offset:.3cqw;box-shadow:0 0 2.4cqw rgba(255,226,138,.6)}.lvc.done{border-color:#7dff7a}.lvc.done b{color:#c9ffc4}
+.stc.sel{outline:.7cqw solid #ffe28a;outline-offset:.4cqw}
+.runr .rwu{margin:0;color:#7dff7a;font-weight:900;font-size:max(13px,3.8cqw);text-align:center}

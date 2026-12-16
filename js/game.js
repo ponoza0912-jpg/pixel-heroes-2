@@ -79,7 +79,10 @@ r.tut=o.tut===undefined?(Object.keys(own).length?3:0):num('tut',0,3,0);
    for(const sl of EQ_SLOTS){const id=e[sl],it=inv.find(x=>x.i===id);if(it&&it.c===c.role&&it.s===sl&&!used[id]){used[id]=1;q[sl]=id}}if(Object.keys(q).length)eq[k]=q}
  if(Object.keys(eq).length)r.eq=eq;else delete r.eq;
  if(isO(o.daily)&&/^\d{4}-\d{2}-\d{2}$/.test(o.daily.d)){const b={};if(isO(o.daily.b))for(const k of ROLES)if(I(o.daily.b[k],0,99))b[k]=o.daily.b[k];
-   r.daily={d:o.daily.d,c:I(o.daily.c,0,99)?o.daily.c:0,b}}else delete r.daily}
+   r.daily={d:o.daily.d,c:I(o.daily.c,0,99)?o.daily.c:0,b}}else delete r.daily
+ /* 8.3 ความคืบหน้าด่านฟาร์ม: ระดับสูงสุดที่ผ่านแล้ว (ถ้ำ c, บอส b[อาชีพ]) — ต้องผ่าน Lv ก่อนหน้าถึงเล่นระดับถัดไปได้ */
+ if(isO(o.prog)){const p={},b={};if(I(o.prog.c,1,CAVE_LV))p.c=o.prog.c;if(isO(o.prog.b))for(const k of ROLES)if(I(o.prog.b[k],1,BOSS_LV))b[k]=o.prog.b[k];
+   if(Object.keys(b).length)p.b=b;if(Object.keys(p).length)r.prog=p;else delete r.prog}else delete r.prog}
 return{data:r,warns:w,fixed,changed:canon(r)!==canon(o)}
 }catch(e){return{err:e.message}}}
 function dec(code){code=String(code||'').replace(/\s+/g,'');
