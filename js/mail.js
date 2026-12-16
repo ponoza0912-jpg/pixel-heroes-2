@@ -25,9 +25,9 @@ function clean(g){g=g&&typeof g==='object'?g:{};const r={};
   return r}
 const stoneName=k=>(STONES.find(x=>x[0]===k)||[k,k])[1];
 function chips(g){const o=[];const img=(src,alt)=>src?'<img src="'+src+'" alt="">':alt;
-  if(g.gems)o.push('<span class="mgc">💎 '+g.gems.toLocaleString('en-US')+'</span>');
+  if(g.gems)o.push('<span class="mgc"><i class="ic gem"></i>'+g.gems.toLocaleString('en-US')+'</span>');
   ['s1','s2','s3'].forEach(k=>{if(g[k])o.push('<span class="mgc">'+img(uiSrc('stone_'+k),'🪨')+' '+stoneName(k)+' ×'+g[k]+'</span>')});
-  if(g.shards)for(const k in g.shards)o.push('<span class="mgc">🧩 เศษ '+esc(CH[k].n)+' ×'+g.shards[k]+'</span>');
+  if(g.shards)for(const k in g.shards)o.push('<span class="mgc"><i class="ic shard"></i>เศษ '+esc(CH[k].n)+' ×'+g.shards[k]+'</span>');
   if(g.chars)g.chars.forEach(id=>o.push('<span class="mgc ch">⭐ '+esc(CH[id].n)+'</span>'));
   if(g.eq)g.eq.forEach(x=>o.push('<span class="mgc" style="--tc:'+EQ_TC[x.t]+'">'+img(uiSrc('eq_'+x.c+'_'+x.s+'_'+x.t),'⚔️')+' <b>T'+x.t+'</b> '+esc(EQ_NAME[x.c][x.s])+(x.p?' +'+x.p:'')+'</span>'));
   return o.join('')}
@@ -65,7 +65,7 @@ const fmt=t=>{if(!t)return'';const d=new Date(t);return d.getDate()+'/'+(d.getMo
 function render(){const m=$('mMail');if(!m)return;
   let h='<div class="res mailr"><h3>📬 กล่องจดหมาย</h3><div class="mlist">';
   if(!MAIL.length)h+='<p class="bempty">ยังไม่มีจดหมาย</p>';
-  MAIL.forEach((x,i)=>{h+='<div class="mrow"><div class="mhd"><b>'+esc(x.title)+'</b><small>'+(x.scope==='all'?'ถึงทุกคน · ':'')+fmt(x.at)+(x.exp?' · หมดอายุ '+fmt(x.exp):'')+'</small></div>'+
+  MAIL.forEach((x,i)=>{h+='<div class="mrow"><div class="mhd"><b><i class="ic gift"></i>'+esc(x.title)+'</b><small>'+(x.scope==='all'?'ถึงทุกคน · ':'')+fmt(x.at)+(x.exp?' · หมดอายุ '+fmt(x.exp):'')+'</small></div>'+
     (x.msg?'<p>'+esc(x.msg).replace(/\n/g,'<br>')+'</p>':'')+'<div class="gifts">'+chips(clean(x.gift))+'</div><button class="lbtn gold mClaim" type="button" data-i="'+i+'" data-sfx="none">รับ</button></div>'});
   h+='</div><div class="rbtns">'+(MAIL.length>1?'<button class="lbtn gold mAll" type="button" data-sfx="none">รับทั้งหมด</button>':'')+(isAdmin()?'<button class="lbtn blue mAdm" type="button">🛠 ส่งของ</button>':'')+
     '<button class="lbtn purple mX" type="button" data-back>ปิด</button></div></div>';
@@ -86,14 +86,14 @@ function renderAdmin(){const m=$('mAdmin');if(!m)return;const g=AD.gift,opt=(a,f
   let h='<div class="res admr"><h3>🛠 ส่งของ (แอดมิน)</h3>'+
    '<div class="adsec"><label><input type="radio" name="adT" value="one"'+(AD.target==='one'?' checked':'')+'> ผู้เล่นคนเดียว</label><label><input type="radio" name="adT" value="ALL"'+(AD.target==='ALL'?' checked':'')+'> ทุกคน</label></div>';
   if(AD.target==='one')h+='<div class="adsec"><input id="adUid" placeholder="UID ผู้เล่น (ดูได้ที่หน้าโปรไฟล์)" value="'+esc(AD.uid)+'"><button class="adb" id="adPeek" type="button">ตรวจ</button></div>'+
-     '<div class="adpeek">'+(AD.peek===null?'':AD.peek===false?'❌ ไม่พบผู้เล่นนี้ (หรือยังไม่เคยเซฟ)':'✅ '+esc(AD.peek.name||'ผู้เล่น')+' · เวฟสูงสุด '+(AD.peek.best||1)+' · 💎 '+(AD.peek.gems||0).toLocaleString('en-US')+' · ตัวละคร '+Object.keys(AD.peek.own||{}).length+' ตัว')+'</div>';
+     '<div class="adpeek">'+(AD.peek===null?'':AD.peek===false?'❌ ไม่พบผู้เล่นนี้ (หรือยังไม่เคยเซฟ)':'✅ '+esc(AD.peek.name||'ผู้เล่น')+' · เวฟสูงสุด '+(AD.peek.best||1)+' · <i class="ic gem"></i>'+(AD.peek.gems||0).toLocaleString('en-US')+' · ตัวละคร '+Object.keys(AD.peek.own||{}).length+' ตัว')+'</div>';
   else h+='<div class="adsec">หมดอายุใน <input id="adExp" type="number" min="1" max="60" value="'+AD.exp+'" style="width:4.5em"> วัน <small>(ผู้เล่นทุกคนรับได้คนละ 1 ครั้ง)</small></div>';
   h+='<div class="adsec col"><input id="adTitle" maxlength="60" placeholder="หัวข้อ" value="ของขวัญจากผู้พัฒนา"><textarea id="adMsg" maxlength="300" rows="2" placeholder="ข้อความ (ไม่ใส่ก็ได้)"></textarea></div>'+
    '<div class="adsec grid"><label>💎 เพชร<input id="adGems" type="number" min="0" value="'+(g.gems||'')+'"></label>'+
    ['s1','s2','s3'].map(k=>'<label>'+stoneName(k)+'<input id="ad_'+k+'" type="number" min="0" value="'+(g[k]||'')+'"></label>').join('')+'</div>'+
    '<div class="adsec"><span>⚔️ ไอเทม</span><select id="adEc">'+opt(ROLES,r=>'<option value="'+r+'">'+RN[r]+'</option>')+'</select><select id="adEs">'+opt(EQ_SLOTS,s=>'<option value="'+s+'">'+EQ_SLN[s]+'</option>')+'</select>'+
      '<select id="adEt">'+opt([1,2,3,4,5],t=>'<option value="'+t+'">T'+t+'</option>')+'</select>+<input id="adEp" type="number" min="0" max="'+EQ_MAXP+'" value="0" style="width:3.2em">×<input id="adEn" type="number" min="1" max="20" value="1" style="width:3.2em"><button class="adb" id="adEq" type="button">เพิ่ม</button></div>'+
-   '<div class="adsec"><span>🧩 เศษ</span><select id="adSc">'+chO+'</select>×<input id="adSn" type="number" min="1" value="30" style="width:4.5em"><button class="adb" id="adSh" type="button">เพิ่ม</button></div>'+
+   '<div class="adsec"><span><i class="ic shard"></i>เศษ</span><select id="adSc">'+chO+'</select>×<input id="adSn" type="number" min="1" value="30" style="width:4.5em"><button class="adb" id="adSh" type="button">เพิ่ม</button></div>'+
    '<div class="adsec"><span>⭐ ตัวละคร</span><select id="adCc">'+chO+'</select><button class="adb" id="adCh" type="button">เพิ่ม</button></div>'+
    '<div class="adsec col"><b>ของที่จะส่ง</b><div class="gifts">'+(empty(g)?'<small>ยังไม่ได้ใส่ของ</small>':chips(clean(g)))+'</div>'+(empty(g)?'':'<button class="adb" id="adClr" type="button">ล้างรายการ</button>')+'</div>'+
    '<div class="rbtns"><button class="lbtn gold" id="adSend" type="button" data-sfx="none">📤 ส่ง</button><button class="lbtn purple" id="adX" type="button" data-back>ปิด</button></div>';

@@ -613,3 +613,57 @@ button.bsr .bcl{width:14cqw}
 .mgc{flex-direction:row;white-space:nowrap;line-height:1.2}
 .mgc img{display:inline-block!important;width:5.4cqw!important;height:5.4cqw!important;max-width:none!important;margin:0!important;flex:none}
 .adsec.grid label{min-width:0}.adsec.grid input{width:100%;box-sizing:border-box}
+/* 8.6 ไอคอนจริงแทนอีโมจิ: ic (cp/auto/gift/shard/gem) · ปุ่มจดหมาย · ปุ่มระดับด่าน */
+.ic{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.32em;margin-right:.25em;background:center/contain no-repeat;font-style:normal}
+.ic.cp{background-image:url(../assets5/ui/ico_cp.png)}.ic.auto{background-image:url(../assets5/ui/ico_auto.png)}.ic.gift{background-image:url(../assets5/ui/ico_gift.png)}
+.ic.shard{background-image:url(../assets5/ui/ico_shard.png)}.ic.gem{background-image:url(../assets5/ui/ico_gem.png)}
+.eqs .eqauto i.ic{width:6cqw;height:6cqw;margin:0;font-size:inherit}
+.mtop .mailb{border:none;border-radius:0;box-shadow:none;background:url(../assets5/ui/mail_closed.png) center/contain no-repeat;width:13cqw}
+.mtop .mailb.dot{background-image:url(../assets5/ui/mail_open.png)}
+.lvgrid{gap:1.2cqw 1.6cqw}
+.lvc{border:none;border-radius:0;aspect-ratio:2.25;padding:0 9% 0;justify-content:center;gap:.2cqw;background:url(../assets5/ui/lvb_open.png) center/100% 100% no-repeat;filter:drop-shadow(0 .6cqw 0 rgba(0,0,0,.35))}
+.lvc.lock{background-image:url(../assets5/ui/lvb_lock.png);filter:drop-shadow(0 .6cqw 0 rgba(0,0,0,.35));padding-left:24%}.lvc.lock b,.lvc.lock span{color:#b8b8c8}.lvc.lock .sti{filter:grayscale(1) brightness(.75)}
+.lvc.done{background-image:url(../assets5/ui/lvb_done.png);padding-right:24%}.lvc.done b{color:#e9ffe6}
+.lvc.sel{outline:none;box-shadow:none;filter:drop-shadow(0 0 1.6cqw #ffe28a) drop-shadow(0 0 .6cqw #fff3b0)}
+.lvc b{font-size:max(12px,3.6cqw);text-shadow:0 .3cqw 0 #000}.lvc span{font-size:max(10px,2.7cqw);text-shadow:0 .3cqw 0 #000}.lvc .sti{width:1.6em;height:1.6em}
+.lvc{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:1.4cqw;padding-top:.4cqw}
+.lvc span{flex-wrap:nowrap;gap:.5cqw;white-space:nowrap;font-size:max(9px,2.5cqw)}.lvc .sti{width:1.35em;height:1.35em}
+.lvc.lock span{display:none}.lvc.lock b{font-size:max(12px,3.8cqw)}
+.lvc.done{padding:0 27% 0 6%;gap:1cqw}.lvc.done span{font-size:max(9px,2.3cqw)}
+/* 8.7 เควส: ปุ่มหน้าเมนู (ภาพชั่วคราว: กรอบทอง + 📜) · หน้าเควส · แถบแต้ม + หีบ 5 ใบ */
+.mtop .questb{grid-row:2;grid-column:1;justify-self:start;margin-left:15cqw;position:relative;width:13cqw;aspect-ratio:1;border-radius:3cqw;border:.5cqw solid #e8b04a;
+  background:linear-gradient(180deg,rgba(60,36,140,.95),rgba(20,10,60,.95));cursor:pointer;padding:0;box-shadow:0 .6cqw 0 rgba(0,0,0,.4)}
+.mtop .questb::after{content:'📜';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:max(20px,6.4cqw)}
+.mtop .questb.dot::before{top:-6%;right:-6%}
+#mQuest{z-index:56}
+.qstr{max-width:92cqw;max-height:88cqh;overflow-y:auto;gap:1.8cqw;align-items:stretch}.qstr>*{flex-shrink:0}
+.qstr h3{margin:0;text-align:center;color:#ffe28a;font-size:max(16px,5cqw)}
+.qtabs{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw}
+.qtab{position:relative;font:inherit;font-weight:800;font-size:max(12px,3.6cqw);color:#cbb8ff;background:rgba(10,5,40,.6);border:.4cqw solid rgba(143,107,255,.5);border-radius:2cqw;padding:1.4cqw;cursor:pointer}
+.qtab.on{color:#3d1700;background:linear-gradient(#fff1b8,#ffc93a);border-color:#fff3b0}.qtab.dot::before{top:-12%;right:2%}
+.qleft{margin:0;text-align:center;color:#b9a8ee;font-size:max(10px,2.6cqw)}
+.qbar{position:relative;height:3.2cqw;margin:5cqw 5cqw 7cqw 3cqw;background:rgba(0,0,0,.5);border:.3cqw solid rgba(143,107,255,.7);border-radius:2cqw}
+.qfill{position:absolute;left:0;top:0;bottom:0;border-radius:2cqw;background:linear-gradient(90deg,#ffb12a,#ffe28a)}
+.qpt{position:absolute;left:-3cqw;top:50%;transform:translate(-50%,-50%);display:none}
+.qch{position:absolute;top:50%;transform:translate(-50%,-62%);width:10cqw;aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.qch .ic{width:9cqw;height:9cqw;margin:0;filter:grayscale(.85) brightness(.7)}.qch small{color:#cbb8ff;font-weight:800;font-size:max(9px,2.4cqw);margin-top:.2cqw}
+.qch.ok .ic{filter:none;animation:pulse .8s infinite alternate}.qch.ok small{color:#ffe28a}.qch.op .ic{filter:grayscale(.3) brightness(.6);opacity:.6}.qch.op small::after{content:' ✓';color:#7dff7a}
+.qrw{min-height:1.2em;text-align:center;color:#ffe28a;font-weight:700;font-size:max(10px,2.8cqw)}.qrw .ic{vertical-align:-.3em}.qsi{width:1.4em;height:1.4em;vertical-align:-.35em}
+.qlist{display:flex;flex-direction:column;gap:1.4cqw}
+.qrow{display:grid;grid-template-columns:1fr auto auto;gap:2cqw;align-items:center;background:rgba(10,5,40,.6);border:.35cqw solid rgba(143,107,255,.5);border-radius:2.2cqw;padding:1.6cqw 2cqw}
+.qrow.fin{border-color:#ffd24a;box-shadow:0 0 1.6cqw rgba(255,210,74,.35)}.qrow.got{opacity:.55}
+.qinf b{display:block;color:#fff;font-size:max(11px,3.2cqw);margin-bottom:.8cqw}
+.qpb{position:relative;height:3.2cqw;background:rgba(0,0,0,.5);border-radius:2cqw;overflow:hidden}.qpb>div{height:100%;background:linear-gradient(90deg,#5fd37a,#b8ff9a)}
+.qpb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:max(9px,2.4cqw);text-shadow:0 0 .6cqw #000}
+.qrew{display:flex;flex-direction:column;align-items:flex-end;gap:.3cqw;color:#ffe28a;font-weight:800;font-size:max(10px,2.6cqw);white-space:nowrap}
+.qrow .lbtn{width:19cqw;min-width:0;padding:0;font-size:max(11px,3.2cqw)}.qrow .lbtn[disabled]{filter:grayscale(.8) brightness(.75)}
+.qdone{width:19cqw;text-align:center;color:#7dff7a;font-weight:800;font-size:max(10px,2.8cqw)}
+.qstr .rbtns{display:flex;gap:2cqw}.qstr .rbtns .lbtn{flex:1;width:auto;min-width:0;padding:0 2cqw;font-size:max(12px,3.4cqw)}
+.qleft b{color:#ffe28a;font-size:max(12px,3.4cqw)}
+/* 8.7 ภาพจริง: ปุ่มเควส (quest_closed/open) · หีบ (chest_closed/ready/open) — assets6 */
+.mtop .questb{border:none;border-radius:0;box-shadow:none;background:url(../assets6/ui/quest_closed.png) center/contain no-repeat}
+.mtop .questb::after{content:none}.mtop .questb.dot{background-image:url(../assets6/ui/quest_open.png);animation:pulse .9s infinite alternate}
+.qch .chest{display:block;width:11cqw;height:9cqw;background:url(../assets6/ui/chest_closed.png) center/contain no-repeat;filter:brightness(.8)}
+.qch.ok .chest{background-image:url(../assets6/ui/chest_ready.png);filter:none;width:13cqw;height:11cqw;animation:pulse .8s infinite alternate}
+.qch.op .chest{background-image:url(../assets6/ui/chest_open.png);filter:none;opacity:.85}
+.qch{width:13cqw}.qbar{margin-top:7cqw}

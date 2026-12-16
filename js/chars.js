@@ -105,7 +105,12 @@ function salvageOf(it){const r={s1:2*it.t};if(it.t>=3)r.s2=it.t-2;if(it.t>=5)r.s
 const DAILY={cave:10,boss:3};
 const CAVE_LV=10,BOSS_LV=10;
 const caveNeed=L=>L<=1?0:5*L,bossNeed=L=>L<=1?0:5*L;
-const bossTier=L=>Math.ceil(L/2),bossWave=L=>5*L+3;   // บอส Lv1-2 ดรอป T1 · 3-4 T2 · 5-6 T3 · 7-8 T4 · 9-10 T5   // ต้องเคยไปถึงเวฟเท่านี้ในด่านหลัก
+/* 8.6 อัตราดรอป tier ของบอสแต่ละระดับ: ระดับแรกของช่วง = tier ใหม่ 40% · ระดับที่สอง = 70% (ที่เหลือได้ tier ก่อนหน้า) */
+const BOSS_DROP=[null,[[1,1]],[[1,1]],[[1,.6],[2,.4]],[[1,.3],[2,.7]],[[2,.6],[3,.4]],[[2,.3],[3,.7]],[[3,.6],[4,.4]],[[3,.3],[4,.7]],[[4,.6],[5,.4]],[[4,.3],[5,.7]]];
+const bossTier=L=>Math.ceil(L/2),bossWave=L=>5*L+3;   // bossTier = tier สูงสุดที่ระดับนั้นดรอปได้
+function bossRoll(L,r){const t=BOSS_DROP[L]||[[bossTier(L),1]];let x=r==null?Math.random():r;for(const [tt,p] of t){if(x<p)return tt;x-=p}return t[t.length-1][0]}
+const bossDropShort=L=>(BOSS_DROP[L]||[]).map(([t])=>'<em style="color:'+EQ_TC[t]+'">T'+t+'</em>').join('/');
+const bossDropTxt=(L,col)=>(BOSS_DROP[L]||[]).map(([t,p])=>(col?'<em style="color:'+EQ_TC[t]+'">':'')+'T'+t+(BOSS_DROP[L].length>1?' '+Math.round(p*100)+'%':'')+(col?'</em>':'')).join(' · ');
 function caveReward(L){const r={s1:4+2*L};if(L>=4)r.s2=L-2;if(L>=8)r.s3=L-6;return r}
 const BOSS_NAME={w:'ขุนศึกเงา',a:'นายพรานพายุ',t:'ยักษ์ป้อมปราการ',m:'จอมเวทเพลิงทมิฬ',h:'พระธิดาวิญญาณ'};
 /* 8.0 สกิลประจำตัวบอสอาชีพ (เกจ 6 = ใช้สกิลบ่อยกว่าตัวปกติ) + ติดตัวทุกบอส: เลือดต่ำกว่า 50% → คลั่ง โจมตี +25% */

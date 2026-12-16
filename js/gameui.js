@@ -30,8 +30,8 @@ function go(name){{const bi=$('bgImg');if(bi){const R=window.getRun?getRun():{},
   screen=name;ensureTeams();
   document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===MAP[name]));
   $('stage').dataset.scr=name;$('cv').style.display=name==='battle'?'block':'none';
-  ['mDetail','mResult','mIndex','mProfile','mStage','mRun','mMail','mAdmin'].forEach(i=>{const e=$(i);if(e)e.classList.remove('on')});{const md=$('mDefeat');if(md&&name!=='battle'){md.classList.remove('on');md._arm=null}}if(name!=='menu'&&!$('mNick').dataset.first)$('mNick').classList.remove('on');$('picker').classList.add('hidden');
-  if(name==='menu'){const ids=S.team.filter(x=>x!=null);Title.setLineup(ids);Title.setMode('menu');buildMenu();if(window.Mail)Mail.refresh()}
+  ['mDetail','mResult','mIndex','mProfile','mStage','mRun','mMail','mAdmin','mQuest'].forEach(i=>{const e=$(i);if(e)e.classList.remove('on')});{const md=$('mDefeat');if(md&&name!=='battle'){md.classList.remove('on');md._arm=null}}if(name!=='menu'&&!$('mNick').dataset.first)$('mNick').classList.remove('on');$('picker').classList.add('hidden');
+  if(name==='menu'){const ids=S.team.filter(x=>x!=null);Title.setLineup(ids);Title.setMode('menu');buildMenu();if(window.Mail)Mail.refresh();if(window.Quest)Quest.dot()}
   else if(name==='title'){Title.setMode('title')}else Title.setMode('off');
   if(name!=='gacha'&&window.Gacha)Gacha.stop();
   if(name==='team')openTeam();if(name==='bag')openBag();if(name==='gacha')openGacha();if(name==='battle')enterBattle();
@@ -92,11 +92,13 @@ function hudUI(){if(!inited)return;const gm=(S.gems||0).toLocaleString('en-US');
   const R=window.getRun?getRun():{mode:'main'};if(R.mode==='boss'){$('bWave').textContent=BOSS_NAME[R.cls];$('bBoss').textContent='BOSS Lv'+R.lv;$('bBoss').classList.remove('hidden')}
   else if(R.mode==='cave'){$('bWave').textContent='ถ้ำหิน Lv'+R.lv;$('bBoss').textContent='เวฟ '+R.w+'/5';$('bBoss').classList.remove('hidden')}
   else{$('bWave').textContent='WAVE '+S.wave;$('bBoss').textContent='BOSS WAVE!';$('bBoss').classList.toggle('hidden',S.wave%5!==0)}$('mBest').textContent='ด่านสูงสุด '+S.best;
-  if(window.Items){$('mCP').textContent='⚔️ พลังทีม '+Items.teamCP().toLocaleString('en-US');const B=Items.badges();
+  if(window.Items){$('mCP').innerHTML='<i class="ic cp"></i>พลังทีม '+Items.teamCP().toLocaleString('en-US');const B=Items.badges();
     document.querySelector('.nav .nb.bag').classList.toggle('dot',B.bag);document.querySelector('.nav .nb.battle').classList.toggle('dot',B.battle);
     const ti=document.querySelector('#bagPanel .btab[data-t="i"]'),tc=document.querySelector('#bagPanel .btab[data-t="c"]');if(ti)ti.classList.toggle('dot',B.items);if(tc)tc.classList.toggle('dot',B.chars)}}
 /* ---------- ต่อสู้ ---------- */
-function enterBattle(){pause=false;spd=1;$('spdTx').textContent='x1';$('pa').classList.remove('pulse');startWave()}
+/* 8.5 จำความเร็วเกม (x1/x2/x4) ไว้ในเครื่อง — เข้าด่านใหม่ใช้ค่าเดิม ไม่ต้องกดใหม่ */
+const savedSpd=()=>{try{const v=+localStorage.getItem('ph_spd');return v===2||v===4?v:1}catch(e){return 1}};
+function enterBattle(){pause=false;spd=savedSpd();$('spdTx').textContent='x'+spd;$('pa').classList.remove('pulse');startWave()}
 window.draw_team=function(){const t=$('team');if(!t)return;t.innerHTML='';
   U.filter(u=>u.side==0).sort((a,b)=>a.slot-b.slot).forEach(u=>{const c=u.d,d=document.createElement('div');d.className='bc r-'+c.r;
     d.innerHTML='<i class="rb"></i><img alt=""><div class="bi"><b class="hpt"></b><div class="bar"><i></i><u class="shb"></u></div><b class="mpt"></b><div class="bar mp"><i></i></div><em class="st"></em></div>';
@@ -219,13 +221,13 @@ window.refreshGame=function(){hudUI();if(inited)go(screen==='battle'||screen==='
 function bind(){if(bound)return;bound=true;
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const w=b.dataset.go;if(w==='battle'&&!hasTeam()){toast('ยังไม่มีทีม ไปที่ "จัดทีม" ก่อนนะ');return}if(w==='battle'&&window.Items){Items.openStages();return}go(w)}));
   document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go('menu')));
-  $('sp').onclick=()=>{spd=spd==1?2:spd==2?4:1;$('spdTx').textContent='x'+spd};
+  $('sp').onclick=()=>{spd=spd==1?2:spd==2?4:1;$('spdTx').textContent='x'+spd;try{localStorage.setItem('ph_spd',String(spd))}catch(e){}};
   $('pa').onclick=()=>{pause=!pause;$('pa').classList.toggle('pulse',pause)};
   $('bExit').onclick=()=>go('menu');$('autoBtn').onclick=toggleAuto;paintAuto();
   for(let i=1;i<=3;i++)$('tTab'+i).onclick=()=>{TF.tab=i;TF.ss=-1;renderTeam()};
   for(let i=0;i<4;i++)$('tSlot'+i).onclick=()=>slotTap(i);
   $('tSwap').onclick=()=>{TF.swap=!TF.swap;TF.ss=-1;renderTeam();if(TF.swap)toast('โหมดสลับตำแหน่ง: แตะ 2 ช่องเพื่อสลับกัน')};
-  $('mMailBtn').onclick=()=>{if(window.Mail)Mail.open()};
+  $('mMailBtn').onclick=()=>{if(window.Mail)Mail.open()};$('mQuestBtn').onclick=()=>{if(window.Quest)Quest.open()};
   $('tOk').onclick=confirmTeam;$('tAuto').onclick=()=>{if(window.Items){Items.autoEquip(TF.draft[String(TF.tab)]);renderTeam()}};$('pkX').onclick=()=>$('picker').classList.add('hidden');
   $('pkRm').onclick=()=>{TF.draft[String(TF.tab)][TF.sel]=null;$('picker').classList.add('hidden');renderTeam()};
   document.querySelectorAll('#bagPanel .flt').forEach(b=>b.addEventListener('click',()=>{BG.f=+b.dataset.f;renderBag()}));

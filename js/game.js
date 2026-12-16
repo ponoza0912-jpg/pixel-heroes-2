@@ -80,6 +80,12 @@ r.tut=o.tut===undefined?(Object.keys(own).length?3:0):num('tut',0,3,0);
  if(Object.keys(eq).length)r.eq=eq;else delete r.eq;
  if(isO(o.daily)&&/^\d{4}-\d{2}-\d{2}$/.test(o.daily.d)){const b={};if(isO(o.daily.b))for(const k of ROLES)if(I(o.daily.b[k],0,99))b[k]=o.daily.b[k];
    r.daily={d:o.daily.d,c:I(o.daily.c,0,99)?o.daily.c:0,b}}else delete r.daily
+ /* 8.7 เควส: วันที่/สัปดาห์ + ตัวนับ + รายการที่รับแล้ว — ข้อมูลผิดรูปแบบ → ตัดทิ้ง (เริ่มนับใหม่) */
+ if(isO(o.quest)){const q=o.quest,D=/^\d{4}-\d{2}-\d{2}$/,cnt=c=>{const r={};if(isO(c))for(const k in c)if(/^[a-z]{1,12}$/.test(k)&&I(c[k],0,99999))r[k]=c[k];return r},
+   ids=(a,mx)=>Array.isArray(a)?[...new Set(a.filter(x=>I(x,0,mx)))]:[],nq={};
+   if(typeof q.d==='string'&&D.test(q.d)){nq.d=q.d;nq.dc=cnt(q.dc);nq.dq=ids(q.dq,20);nq.db=ids(q.db,4)}
+   if(typeof q.w==='string'&&D.test(q.w)){nq.w=q.w;nq.wc=cnt(q.wc);nq.wq=ids(q.wq,20);nq.wb=ids(q.wb,4)}
+   if(Object.keys(nq).length)r.quest=nq;else delete r.quest}else delete r.quest
  /* 8.4 จดหมายที่รับแล้ว (กันรับซ้ำ): รายการข้อความ 'me:<id>' / 'all:<id>' ไม่เกิน 200 */
  if(Array.isArray(o.mailGot)){const g=[...new Set(o.mailGot.filter(x=>typeof x==='string'&&/^(me|all):[A-Za-z0-9_-]{1,64}$/.test(x)))].slice(-200);if(g.length)r.mailGot=g;else delete r.mailGot}else delete r.mailGot
  /* 8.3 ความคืบหน้าด่านฟาร์ม: ระดับสูงสุดที่ผ่านแล้ว (ถ้ำ c, บอส b[อาชีพ]) — ต้องผ่าน Lv ก่อนหน้าถึงเล่นระดับถัดไปได้ */
@@ -370,7 +376,7 @@ if(!ea){lock=1;const r=30+S.wave*6+(S.wave%5==0?50:0),xg=waveXP(S.wave);S.gems+=
   // XP ให้ตัวละครทุกตัวในทีม (รวมตัวที่ล้ม) + ป้าย LEVEL UP
   const ups=[];U.filter(u=>u.side==0).forEach(u=>{const n=addXP(u.tid,xg);if(n){ups.push(u.d.n+' Lv'+lvOf(u.tid));say(u.x,u.y-u.h-44,'LEVEL UP!','#7dff7a');BF.push({k:'fx',key:'lvup_pillar',x:u.x,y:u.y+4,t:1,T:1,s:u.k*1.1});BF.push({k:'fx',key:'lvup_burst',x:u.x,y:mid(u),t:.6,T:.6,s:u.k*.9})}});
   if(window.showBanner)window.showBanner('victory');
-  const msg='ผ่านด่าน '+S.wave+'!<br>💎 +'+r+' · ⭐ XP +'+xg;if(window.rewardToast)window.rewardToast(msg,ups);else toast(msg);S.wave++;S.best=Math.max(S.best,S.wave);save();hud();setTimeout(startWave,1300)}
+  const msg='ผ่านด่าน '+S.wave+'!<br>💎 +'+r+' · ⭐ XP +'+xg;if(window.rewardToast)window.rewardToast(msg,ups);else toast(msg);S.wave++;S.best=Math.max(S.best,S.wave);window.Quest&&Quest.ev('wave',1);save();hud();setTimeout(startWave,1300)}
 else if(!pa){lock=1;window.Snd&&Snd.sfx('lose');const reached=S.wave;S.wave=1;save();hud();if(typeof window.showDefeat==='function')window.showDefeat(reached,S.best,()=>startWave());else{toast('แพ้แล้ว! ไปได้ถึงเวฟ '+reached+'<br>กลับไปเริ่มเวฟ 1 ใหม่');setTimeout(startWave,2400)}}}
 /* ชนะเวฟในด่านฟาร์ม: ถ้ำหินยังไม่ครบ 5 เวฟ → เวฟถัดไป · ครบแล้ว/ชนะบอส → แจกรางวัล (Items.runWon) */
 function dungeonWin(){lock=1;window.Snd&&Snd.sfx('win');

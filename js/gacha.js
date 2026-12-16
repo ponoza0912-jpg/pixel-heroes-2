@@ -52,7 +52,7 @@ function open(){fit();refresh();run()}
 function summon(n){
   if(seq)return;                                              // กันกดซ้ำ
   const cost=n==10?COST10:COST1;if(!(S.gems>=cost)){window.Snd&&Snd.sfx('deny');toast('💎 เพชรไม่พอ! ต้องใช้ '+cost+' เพชร');return}
-  const res=pull(n,window.DEBUG_FORCE);if(!res)return;        // หักเพชร + ตัดสินผล + บันทึกทันที
+  const res=pull(n,window.DEBUG_FORCE);if(!res)return;if(window.Quest){Quest.ev('gacha',n);save()}        // หักเพชร + ตัดสินผล + บันทึกทันที
   seq={res,n,ph:'charge',t:0,shown:0,next:0};
   $('gUI').classList.add('busy');$('gSeq').classList.remove('hidden');$('gOk').classList.add('hidden');$('gSkip').classList.remove('hidden');
   const g=$('gCards');g.innerHTML='';g.className='gcards '+(n==10?'n10':'n1');refresh();run();if(window.Snd)Snd.sfx('charge')}

@@ -48,7 +48,7 @@ function openStages(page,cls,sel){const m=$('mStage');page=page||'top';STSEL=sel
   else if(page==='cave'){
     h+='<h3>⛏️ ถ้ำหินตีบวก</h3><p class="stn">5 เวฟ · เหลือวันนี้ '+caveLeft()+'/'+DAILY.cave+' ครั้ง · ผ่านระดับนี้ก่อนถึงจะเล่นระดับถัดไปได้</p><div class="lvgrid">';
     for(let i=1;i<=CAVE_LV;i++){const ok=caveOpen(i),r=caveReward(i),done=i<=caveMax(),on=STSEL&&STSEL.lv===i;
-      h+='<button type="button" class="lvc'+(ok?'':' lock')+(on?' sel':'')+(done?' done':'')+'" data-cave="'+i+'"><b>'+(ok?'Lv'+i:'🔒 Lv'+i)+(done?' ✓':'')+'</b><span>'+
+      h+='<button type="button" class="lvc'+(ok?'':' lock')+(on?' sel':'')+(done?' done':'')+'" data-cave="'+i+'"><b>'+(ok?'Lv'+i:'Lv'+i)+''+'</b><span>'+
         STONES.filter(([k])=>r[k]).map(([k])=>stoneIcon(k)+'×'+r[k]).join(' ')+'</span></button>'}
     h+='</div>';
     if(STSEL){const r=caveReward(STSEL.lv);h+=go('ถ้ำหิน Lv'+STSEL.lv+' · ได้ '+STONES.filter(([k])=>r[k]).map(([k])=>stoneIcon(k)+'×'+r[k]).join(' '),caveLeft()>0,'ครบสิทธิ์วันนี้')}
@@ -60,10 +60,10 @@ function openStages(page,cls,sel){const m=$('mStage');page=page||'top';STSEL=sel
     h+=back}
   else{const k=cls;
     h+='<div class="bhd"><span class="bcl big'+(bossPf(k)?' pf':'')+'" style="background-image:url('+(bossPf(k)||uiSrc('class_'+k)||'')+')"></span><span class="bnm">'+BOSS_NAME[k]+'<small>'+RN[k]+' · เหลือวันนี้ '+bossLeft(k)+'/'+DAILY.boss+'</small><small class="bsk">✦ '+BOSS_SK[k].n+' — '+BOSS_SK[k].d+'</small></span></div><div class="lvgrid">';
-    for(let i=1;i<=BOSS_LV;i++){const ok=bossOpen(k,i),t=bossTier(i),done=i<=bossMax(k),on=STSEL&&STSEL.lv===i;
-      h+='<button type="button" class="lvc'+(ok?'':' lock')+(on?' sel':'')+(done?' done':'')+'" data-boss="'+k+'" data-lv="'+i+'"><b>'+(ok?'Lv'+i:'🔒 Lv'+i)+(done?' ✓':'')+'</b><span><em style="color:'+EQ_TC[t]+'">ดรอป T'+t+'</em></span></button>'}
+    for(let i=1;i<=BOSS_LV;i++){const ok=bossOpen(k,i),done=i<=bossMax(k),on=STSEL&&STSEL.lv===i;
+      h+='<button type="button" class="lvc'+(ok?'':' lock')+(on?' sel':'')+(done?' done':'')+'" data-boss="'+k+'" data-lv="'+i+'"><b>Lv'+i+'</b><span>ดรอป '+bossDropShort(i)+'</span></button>'}
     h+='</div>';
-    if(STSEL){const t=bossTier(STSEL.lv);h+=go(BOSS_NAME[k]+' Lv'+STSEL.lv+' · ดรอป <em style="color:'+EQ_TC[t]+'">T'+t+' '+EQ_TN[t]+'</em>',bossLeft(k)>0,'ครบสิทธิ์วันนี้')}
+    if(STSEL){h+=go(BOSS_NAME[k]+' Lv'+STSEL.lv+' · ดรอป '+bossDropTxt(STSEL.lv,true),bossLeft(k)>0,'ครบสิทธิ์วันนี้')}
     h+=back}
   h+='</div>';m.innerHTML=h;m.dataset.page=page;if(!m.classList.contains('on'))sfx('popup');m.classList.add('on');
   const q=s=>m.querySelectorAll(s);
@@ -90,11 +90,11 @@ function runWon(run,xg,ups){const d=daily();let rows='',title='';const was=run.m
   if(run.mode==='cave'){d.c++;const r=caveReward(run.lv);addStones(r);title='⛏️ ผ่านถ้ำหิน Lv'+run.lv+'!';
     rows=STONES.filter(([k])=>r[k]).map(([k,n])=>'<div class="rw">'+stoneIcon(k)+'<span>'+n+'</span><b>×'+r[k]+'</b></div>').join('')}
   else{d.b[run.cls]=(d.b[run.cls]||0)+1;const sl=EQ_SLOTS[Math.floor(Math.random()*3)];
-    const t=bossTier(run.lv);
+    const t=bossRoll(run.lv);
     const g=newItem(run.cls,sl,t);title='👑 ชนะ '+BOSS_NAME[run.cls]+' Lv'+run.lv+'!';
     rows='<div class="rw big" data-it="1"></div><p class="rwn">'+esc(itemName(g.it))+' · <span style="color:'+EQ_TC[t]+'">T'+t+' '+EQ_TN[t]+'</span> · '+RN[run.cls]+'<br>'+eqTxt(eqVal(g.it))+(g.auto?'<br><small>กระเป๋าเต็ม — ย่อยเป็นหินให้อัตโนมัติ</small>':'')+'</p>';
     sfx('drop_item');run._it=g.it}
-  save();showResult(run,title,rows+unl+(xg?'<p class="rwx">⭐ XP ทีม +'+xg+(ups.length?' · LEVEL UP: '+esc(ups.join(', ')):'')+'</p>':''),true)}
+  window.Quest&&Quest.ev(run.mode,1);save();showResult(run,title,rows+unl+(xg?'<p class="rwx">⭐ XP ทีม +'+xg+(ups.length?' · LEVEL UP: '+esc(ups.join(', ')):'')+'</p>':''),true)}
 function runLost(run){showResult(run,'💀 แพ้แล้ว…','<p class="rwx">แพ้ไม่เสียสิทธิ์รายวัน · ลองจัดทีมหรือตีบวกของแล้วมาใหม่</p>',false)}
 function showResult(run,title,body,won){const m=$('mRun'),left=run.mode==='cave'?caveLeft():bossLeft(run.cls),again=left>0;
   m.innerHTML='<div class="res runr"><h3>'+title+'</h3>'+body+'<p class="rwl">'+(run.mode==='cave'?'ถ้ำหิน':'บอส '+BOSS_NAME[run.cls])+' · เหลือวันนี้ '+left+'/'+(run.mode==='cave'?DAILY.cave:DAILY.boss)+'</p>'+
@@ -134,24 +134,24 @@ function itemPanel(pv,it){const w=whoWears(it.i),v=eqVal(it),can=it.p<EQ_MAXP,[s
   const rb=pv.querySelector('.iRef');if(rb)rb.onclick=()=>refine(it);
   pv.querySelector('.iSal').onclick=()=>salvage(it)}
 function refine(it){if(it.p>=EQ_MAXP)return;const[sk,sn]=refCost(it.p);if(!useStone(sk,sn)){sfx('deny');toast('หินไม่พอ');return}
-  const ok=Math.random()<REF_RATE[it.p];if(ok){it.p++;sfx('refine_ok');toast('✨ ตีบวกสำเร็จ! '+esc(itemName(it)))}else{sfx('refine_fail');toast('💥 ตีบวกไม่สำเร็จ — เสียหิน แต่ของยังอยู่')}
+  window.Quest&&Quest.ev('refine',1);const ok=Math.random()<REF_RATE[it.p];if(ok){it.p++;sfx('refine_ok');toast('✨ ตีบวกสำเร็จ! '+esc(itemName(it)))}else{sfx('refine_fail');toast('💥 ตีบวกไม่สำเร็จ — เสียหิน แต่ของยังอยู่')}
   save();UI.renderBag();playFx(document.querySelector('#bPrev .ipi'),ok?'rfx_ok':'rfx_fail',ok?.9:.7)}
 /* เล่นสไปรต์เอฟเฟกต์ (manifest fx) ทับบนกล่อง DOM ด้วย CSS steps() */
 function playFx(host,key,dur){const m=(window.MANIFEST&&MANIFEST.fx||{})[key];if(!host||!m)return;const el=document.createElement('span');el.className='dfx';
   el.style.cssText='background-image:url('+m.src+');aspect-ratio:'+m.w+'/'+m.h+';background-size:'+(m.frames*100)+'% 100%;animation:dfx '+dur+'s steps('+m.frames+',jump-none) forwards';
   host.appendChild(el);setTimeout(()=>el.remove(),dur*1000+80)}
 function salvage(it){const w=whoWears(it.i);const go=()=>{if(w!=null){delete S.eq[w][it.s];if(!Object.keys(S.eq[w]).length)delete S.eq[w]}
-    S.inv=inv().filter(x=>x.i!==it.i);if(!S.inv.length)delete S.inv;addStones(salvageOf(it));ISEL=null;sfx('salvage');toast('ย่อยแล้ว ได้หินตีบวก');save();UI.renderBag()};
+    S.inv=inv().filter(x=>x.i!==it.i);if(!S.inv.length)delete S.inv;addStones(salvageOf(it));ISEL=null;window.Quest&&Quest.ev('salvage',1);sfx('salvage');toast('ย่อยแล้ว ได้หินตีบวก');save();UI.renderBag()};
   if(it.t>=3||it.p>0||w!=null){confirmBox('ย่อย '+esc(itemName(it))+' (T'+it.t+')'+(w!=null?' ที่ '+esc(CH[w].n)+' ใส่อยู่':'')+' ?',go)}else go()}
 function confirmBox(txt,ok){const m=$('mRun');m.innerHTML='<div class="res runr"><h3>ยืนยัน</h3><p class="rwx">'+txt+'</p><div class="rbtns"><button class="lbtn gold cOk" type="button">ยืนยัน</button><button class="lbtn purple cNo" type="button" data-back>ยกเลิก</button></div></div>';
   m.classList.add('on');m.querySelector('.cOk').onclick=()=>{m.classList.remove('on');ok()};m.querySelector('.cNo').onclick=()=>m.classList.remove('on')}
 /* ---------- ช่องสวมใส่ในหน้ารายละเอียดตัวละคร ---------- */
 function renderSlots(pv,c){const box=document.createElement('div');box.className='eqs';const e=(S.eq&&S.eq[c.id])||{};
-  const rr=pv.querySelector('.rr');if(rr){const cp=document.createElement('b');cp.className='cpv';cp.textContent=' · ⚔️ พลัง '+cpOf(c.id).toLocaleString('en-US');rr.appendChild(cp)}
+  const rr=pv.querySelector('.rr');if(rr){const cp=document.createElement('b');cp.className='cpv';cp.innerHTML=' · <i class="ic cp"></i>พลัง '+cpOf(c.id).toLocaleString('en-US');rr.appendChild(cp)}
   EQ_SLOTS.forEach(sl=>{const it=inv().find(x=>x.i===e[sl]),b=document.createElement('button');b.type='button';b.className='eqslot'+(it?' has':'');b.dataset.sfx='popup';
     if(it){b.appendChild(icon(it,true))}else{const e=uiSrc('eqe_'+sl);b.innerHTML=e?'<i class="ee"><img alt="" src="'+e+'"></i>':'<i>'+({wpn:'⚔️',arm:'🥋',acc:'💍'})[sl]+'</i>'}
     const l=document.createElement('small');l.textContent=it?eqTxt(eqVal(it)):EQ_SLN[sl]+' ว่าง';b.appendChild(l);b.onclick=()=>pick(c,sl);box.appendChild(b)});
-  const au=document.createElement('button');au.type='button';au.className='eqauto'+(canUpgrade(c.id)?' dot':'');au.dataset.sfx='none';au.innerHTML='<i>⚡</i><small>ใส่ของ<br>ดีสุด</small>';
+  const au=document.createElement('button');au.type='button';au.className='eqauto'+(canUpgrade(c.id)?' dot':'');au.dataset.sfx='none';au.innerHTML='<i class="ic auto"></i><small>ใส่ของ<br>ดีสุด</small>';
   au.onclick=()=>{autoEquip([c.id]);UI.renderBag()};box.appendChild(au);
   const sk=pv.querySelector('.sk');pv.insertBefore(box,sk)}
 function pick(c,sl){const m=$('mRun'),cur=(S.eq&&S.eq[c.id]||{})[sl],list=inv().filter(x=>x.c===c.role&&x.s===sl).sort((a,b)=>b.t-a.t||b.p-a.p);
