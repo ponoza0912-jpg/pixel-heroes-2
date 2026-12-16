@@ -2187,6 +2187,81 @@
    "src": "assets5/ui/bg_boss_h.webp",
    "w": 941,
    "h": 1672
+  },
+  "ico_cp": {
+   "src": "assets5/ui/ico_cp.png",
+   "w": 96,
+   "h": 95
+  },
+  "ico_auto": {
+   "src": "assets5/ui/ico_auto.png",
+   "w": 96,
+   "h": 106
+  },
+  "ico_gift": {
+   "src": "assets5/ui/ico_gift.png",
+   "w": 96,
+   "h": 80
+  },
+  "ico_shard": {
+   "src": "assets5/ui/ico_shard.png",
+   "w": 96,
+   "h": 92
+  },
+  "ico_gem": {
+   "src": "assets5/ui/ico_gem.png",
+   "w": 96,
+   "h": 87
+  },
+  "lvb_open": {
+   "src": "assets5/ui/lvb_open.png",
+   "w": 360,
+   "h": 181
+  },
+  "lvb_lock": {
+   "src": "assets5/ui/lvb_lock.png",
+   "w": 360,
+   "h": 188
+  },
+  "lvb_done": {
+   "src": "assets5/ui/lvb_done.png",
+   "w": 360,
+   "h": 181
+  },
+  "mail_closed": {
+   "src": "assets5/ui/mail_closed.png",
+   "w": 160,
+   "h": 159
+  },
+  "mail_open": {
+   "src": "assets5/ui/mail_open.png",
+   "w": 160,
+   "h": 159
+  },
+  "chest_closed": {
+   "src": "assets6/ui/chest_closed.png",
+   "w": 160,
+   "h": 120
+  },
+  "chest_ready": {
+   "src": "assets6/ui/chest_ready.png",
+   "w": 160,
+   "h": 150
+  },
+  "chest_open": {
+   "src": "assets6/ui/chest_open.png",
+   "w": 160,
+   "h": 161
+  },
+  "quest_closed": {
+   "src": "assets6/ui/quest_closed.png",
+   "w": 160,
+   "h": 148
+  },
+  "quest_open": {
+   "src": "assets6/ui/quest_open.png",
+   "w": 160,
+   "h": 148
   }
  }
 }
