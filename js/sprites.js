@@ -15,7 +15,8 @@ function loadImg(src){
 function allAssets(){const s=new Set();
   Object.values(MF.chars).forEach(v=>s.add(v.atlas));Object.values(MF.fx).forEach(v=>s.add(v.src));
   Object.values(MF.portraits).forEach(v=>{s.add(v['256']);s.add(v['512'])});Object.values(MF.ui).forEach(v=>s.add(v.src));
-  return [...s]}
+  return [...s].filter(x=>!x.startsWith('assets4/')&&!x.startsWith('assets5/'))}   // ภาพบอส/เอฟเฟกต์บอส (assets4) โหลดตอนเข้าด่านบอสเท่านั้น
+window.loadList=srcs=>Promise.all(srcs.map(s=>loadImg(s).catch(()=>{})))
 /* โหลดทั้งหมด พร้อมรายงานความคืบหน้า onProgress(0..1); ไฟล์หาย → reject พร้อมข้อความภาษาไทย */
 async function preloadAll(onProgress){const list=allAssets();let done=0;const miss=[];
   await Promise.all(list.map(src=>loadImg(src).catch(e=>{miss.push(src)}).then(()=>{done++;onProgress&&onProgress(done/list.length)})));

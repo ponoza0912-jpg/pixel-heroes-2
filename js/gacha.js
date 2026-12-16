@@ -36,12 +36,7 @@ function draw(dt){const W=cv.width,H=cv.height;x.setTransform(1,0,0,1,0,0);x.cle
     const rm=fxm('gacha_rays'),f=Math.min(rm.frames-1,Math.floor(ct*rm.frames));const g=(.6+ct*1.2)*mw/rm.w*.9;
     drawFx(x,'gacha_rays',f,cx,cy+mh*.08,g,{alpha:Math.min(1,s.t*1.5)*(s.ph==='reveal'?.6:1)});
     const sm=fxm('gacha_sparkle');drawFx(x,'gacha_sparkle',Math.floor(tm*10)%sm.frames,cx,cy,mw/sm.w*.62,{alpha:Math.min(1,s.t*2)})}
-  // ฮีโร่ 4 ตัวยืนหน้าเครื่อง (จางหายเมื่อเริ่มอัญเชิญ)
-  const a=s?Math.max(0,1-s.t/.4):1;
-  if(a>0){x.globalAlpha=a;const n=CH.length,gap=W*.86/n,sc=Math.min(gap*1.28/150,(H*.3)/BODY_H);
-    CH.forEach((c,i)=>{const px=W*.07+gap*(i+.5),py=H*.965-(i%2)*H*.012;
-      x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(px,py,BODY_H*sc*.24,BODY_H*sc*.05,0,0,7);x.fill();
-      drawCalm(x,c,tm+i*1.1,px,py,sc,i>=n/2)});x.globalAlpha=1}
+  // (เอาตัวละครที่ยืนหน้าตู้ออกแล้ว — 7.15)
   return {cx:cx/W,cy:cy/H}}
 let crystal={cx:.5,cy:.45};
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;tm+=dt;

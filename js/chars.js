@@ -85,3 +85,41 @@ const waveXP=w=>Math.round((15+6*w)*(w%5==0?2:1));                   // XP ท�
 const stat=(c,own,lv)=>{const b=RB[c.role],st=Math.max(0,(own||1)-1),m=RM[c.r]*(1+LV_STAT*((lv||1)-1))*(1+STAR_STAT*st);return{hp:Math.round(b[0]*m),atk:Math.round(b[1]*m),spd:b[2]}};
 /* ค่าสกิลจริงตามดาว: pow = ตัวคูณพลังสกิล, รวมความสามารถที่ปลดล็อก */
 function skillParams(c,star){const b=c.skill,p=Object.assign({},b);p.pow=RSK[c.r]*(1+SK_STAR*(star||0));[3,6].forEach(k=>{if((star||0)>=k&&b.up&&b.up[k])Object.assign(p,b.up[k].set)});return p}
+
+/* ===== ของประจำอาชีพ + หินตีบวก + ด่านฟาร์ม (8.0) ===== */
+const EQ_SLOTS=['wpn','arm','acc'],EQ_SLN={wpn:'อาวุธ',arm:'ชุด',acc:'เครื่องประดับ'};
+const EQ_TN=['','ธรรมดา','ดี','หายาก','มหากาพย์','ตำนาน'],EQ_TC=['','#b9b9c8','#5fd37a','#4aa8ff','#c46bff','#ffc83a'];
+const EQ_TMUL=[0,1,1.6,2.4,3.4,4.8],EQ_PLUS=.08,EQ_MAXP=10,INV_CAP=200;   // ตีบวก +1 = +8% ของค่าไอเทม (+10 = ×1.8)
+const EQ_NAME={w:{wpn:'ดาบยาว',arm:'เกราะนักรบ',acc:'แหวนเขี้ยว'},a:{wpn:'ธนูโค้ง',arm:'เสื้อคลุมนักล่า',acc:'สร้อยขนนก'},t:{wpn:'โล่กลม',arm:'เกราะหนัก',acc:'กำไลเหล็ก'},
+  m:{wpn:'คทาลูกแก้ว',arm:'เสื้อคลุมจอมเวท',acc:'เครื่องรางลอยฟ้า'},h:{wpn:'คทากระดิ่ง',arm:'ชุดนักบวช',acc:'กำไลลูกประคำ'}};
+/* ค่าพื้นฐานที่ T1 +0 → คูณ EQ_TMUL[tier] และ (1+EQ_PLUS×บวก)
+   อาวุธ = +ATK · ชุด = +HP (แทงค์ ×1.5) · เครื่องประดับ: นักรบ/นักยิง = ตีเร็วขึ้น %, นักเวท/ซัพพอร์ต = โอกาสเกจสกิล +1 เพิ่ม, แทงค์ = ลดดาเมจที่ได้รับ % */
+function eqVal(it){const m=EQ_TMUL[it.t]*(1+EQ_PLUS*it.p);
+  if(it.s==='wpn')return{atk:Math.round(6*m)};if(it.s==='arm')return{hp:Math.round((it.c==='t'?60:40)*m)};
+  if(it.c==='w'||it.c==='a')return{spd:+(.04*m).toFixed(3)};if(it.c==='t')return{dr:+(.03*m).toFixed(3)};return{gx:+(.06*m).toFixed(3)}}
+function eqTxt(v){return v.atk?'พลังโจมตี +'+v.atk:v.hp?'HP +'+v.hp:v.spd?'ความเร็วโจมตี +'+Math.round(v.spd*100)+'%':v.dr?'ลดดาเมจที่ได้รับ '+Math.round(v.dr*100)+'%':'โอกาสเกจสกิล +1 เพิ่ม '+Math.round(v.gx*100)+'%'}
+const STONES=[['s1','หินตีบวก'],['s2','หินมิธริล'],['s3','หินอาดามันไทต์']];
+const REF_RATE=[1,1,1,1,.8,.7,.6,.5,.4,.3];   // โอกาสสำเร็จเมื่อตีจาก +p ไป +p+1
+function refCost(p){const n=p+1;return n<=4?['s1',n+1]:n<=7?['s2',n-3]:['s3',n-6]}   // +1~+4 หินธรรมดา 2-5 · +5~+7 มิธริล 2-4 · +8~+10 อาดามันไทต์ 2-4
+function salvageOf(it){const r={s1:2*it.t};if(it.t>=3)r.s2=it.t-2;if(it.t>=5)r.s3=1;return r}
+const DAILY={cave:10,boss:3};
+const CAVE_LV=10,BOSS_LV=10;
+const caveNeed=L=>L<=1?0:5*L,bossNeed=L=>L<=1?0:5*L;
+const bossTier=L=>Math.ceil(L/2),bossWave=L=>5*L+3;   // บอส Lv1-2 ดรอป T1 · 3-4 T2 · 5-6 T3 · 7-8 T4 · 9-10 T5   // ต้องเคยไปถึงเวฟเท่านี้ในด่านหลัก
+function caveReward(L){const r={s1:4+2*L};if(L>=4)r.s2=L-2;if(L>=8)r.s3=L-6;return r}
+const BOSS_NAME={w:'ขุนศึกเงา',a:'นายพรานพายุ',t:'ยักษ์ป้อมปราการ',m:'จอมเวทเพลิงทมิฬ',h:'พระธิดาวิญญาณ'};
+/* 8.0 สกิลประจำตัวบอสอาชีพ (เกจ 6 = ใช้สกิลบ่อยกว่าตัวปกติ) + ติดตัวทุกบอส: เลือดต่ำกว่า 50% → คลั่ง โจมตี +25% */
+const BOSS_SK={
+ w:{n:'ทุบพสุธาเงา',d:'ทุบพื้นโดนทุกคน 90% + แถวหน้าช้าลง 2 วิ'},
+ a:{n:'ห่าธนูพายุ',d:'ยิงธนู 3 ดอกใส่แถวหลัง ดอกละ 110%'},
+ t:{n:'ป้อมปราการทมิฬ',d:'โล่ 20% ของเลือดสูงสุด 6 วิ + กระแทกแถวหน้า 80%'},
+ m:{n:'ฝนเพลิงทมิฬ',d:'เพลิงโดนทุกคน 70% + ไฟเผา 3 วิ (วิละ 20%)'},
+ h:{n:'โคมวิญญาณ',d:'ฟื้นเลือดฝั่งบอส 12% + ดูดวิญญาณตัวเลือดน้อยสุด 120%'}};
+/* 8.0 ตัวบอสอาชีพ (ภาพ assets4/boss_*) — ไม่อยู่ในกาชา ใช้เฉพาะด่านบอส */
+const BOSS_CH={};['w','a','t','m','h'].forEach(k=>{BOSS_CH[k]=Object.assign({id:'b'+k,key:'boss_'+k,n:BOSS_NAME[k],role:k,r:'SSR',boss:true,
+  frames:{idle:4,attack:5,skill:8},fps:FPS},CHP_('boss_'+k,'assets4'))});
+const BOSS_ASSETS=k=>{const m=window.MANIFEST||{},o=[];const c=(m.chars||{})['boss_'+k];if(c)o.push(c.atlas);
+  Object.entries(m.fx||{}).forEach(([n,v])=>{if(n.startsWith('bfx_'+k+'_'))o.push(v.src)});return o};
+/* 8.1 มอนสเตอร์ถ้ำหิน (assets4/chars/mob_*) — golem = หัวหน้าเวฟสุดท้าย */
+const MOB_CH=[['golem','โกเลมคริสตัล','t'],['crystal','วิญญาณคริสตัล','m'],['mole','ตุ่นนักขุด','w']].map(([k,n,role])=>({id:'m'+k,key:'mob_'+k,n,role,r:'R',mob:k,frames:{idle:4,attack:5,skill:8},fps:FPS}));
+const MOB_ASSETS=()=>{const m=window.MANIFEST||{};return MOB_CH.map(c=>((m.chars||{})[c.key]||{}).atlas).filter(Boolean)};

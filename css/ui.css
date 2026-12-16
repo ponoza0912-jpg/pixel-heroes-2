@@ -449,3 +449,126 @@ button.auto.off small{color:#ffb0b0}
 #bagPanel .prev .up .bar{height:4.1cqw;aspect-ratio:auto}
 #bagPanel .prev .up{min-height:max-content}
 #bagPanel{grid-template-rows:auto auto auto minmax(18cqh,1fr) auto auto}
+
+/* 8.0 — หน้าเลือกด่าน / ผลด่านฟาร์ม / ของประจำอาชีพ / ตีบวก */
+#mStage,#mRun{z-index:55}
+.stg{max-width:92cqw;max-height:86cqh;overflow-y:auto;gap:2.2cqw;-webkit-overflow-scrolling:touch}
+.stg h3,.runr h3{margin:0;font-size:max(16px,5.2cqw);color:#ffe28a;text-shadow:0 .4cqw 0 #000;text-align:center}
+.stg section{width:100%;box-sizing:border-box;background:rgba(10,5,40,.55);border:.4cqw solid rgba(143,107,255,.55);border-radius:2.6cqw;padding:2.2cqw;display:flex;flex-direction:column;gap:1.6cqw}
+.stg .sth{display:flex;flex-direction:column;gap:.4cqw}.stg .sth b{font-size:max(14px,4.2cqw);color:#fff}.stg .sth small{font-size:max(10px,2.7cqw);color:#cbb8ff}
+.stg .st-main .lbtn{align-self:stretch}
+.lvrow{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw}
+.lvb{font:inherit;font-weight:800;font-size:max(11px,3cqw);color:#fff;background:linear-gradient(#5b3fd6,#2d1a7a);border:.35cqw solid #9c84ff;border-radius:1.8cqw;padding:1.4cqw 0;cursor:pointer}
+.lvb.lock{filter:grayscale(1) brightness(.6)}.lvb:active{transform:scale(.95)}
+.bsr{display:grid;grid-template-columns:8cqw 1fr auto;align-items:center;gap:1.6cqw;padding:1cqw 0;border-top:.2cqw solid rgba(143,107,255,.25)}
+.bsr .bcl{width:8cqw;aspect-ratio:1;background:center/contain no-repeat}
+.bsr .bnm{display:flex;flex-direction:column;font-weight:800;font-size:max(12px,3.4cqw);color:#fff}.bsr .bnm small{font-weight:600;font-size:max(9px,2.5cqw);color:#cbb8ff}
+.bsr .blv{display:grid;grid-template-columns:repeat(5,6.4cqw);gap:.8cqw}.bsr .lvb{padding:1cqw 0}
+.runr{max-width:86cqw;gap:2cqw;align-items:center}
+.runr .rw{display:flex;align-items:center;gap:1.6cqw;font-weight:800;color:#fff;font-size:max(13px,3.8cqw)}.runr .rw b{color:#ffe28a}
+.runr .rw.big .eqi{width:22cqw}
+.runr .rwn{margin:0;text-align:center;color:#fff;font-weight:700;font-size:max(12px,3.4cqw);line-height:1.5}
+.runr .rwx,.runr .rwl{margin:0;text-align:center;color:#e6dcff;font-size:max(11px,3cqw);line-height:1.5}.runr .rwl{color:#cbb8ff}
+.runr .rbtn{display:flex;gap:2cqw;width:100%}.runr .rbtn .lbtn{flex:1}
+.sti{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;object-fit:contain;border-radius:30%}
+span.sti.s1{background:radial-gradient(circle at 35% 35%,#eee,#8a8a96 60%,#4b4b55)}span.sti.s2{background:radial-gradient(circle at 35% 35%,#e6f6ff,#58a8e8 60%,#24508a)}span.sti.s3{background:radial-gradient(circle at 35% 35%,#fff1c4,#c46bff 60%,#5a2390)}
+/* ไอคอนของ: กรอบสีตาม tier + ป้าย T + บวก + ไอคอนอาชีพ */
+.eqi{position:relative;width:100%;aspect-ratio:1;box-sizing:border-box;border:.6cqw solid var(--tc);border-radius:2cqw;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--tc) 35%,#1a0f45),#100830 75%);box-shadow:inset 0 0 2cqw color-mix(in srgb,var(--tc) 40%,transparent)}
+.eqi.t5{box-shadow:inset 0 0 2.4cqw #ffc83a,0 0 2cqw rgba(255,200,58,.55)}.eqi.t4{box-shadow:inset 0 0 2cqw #c46bff,0 0 1.4cqw rgba(196,107,255,.4)}
+.eqi img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;image-rendering:pixelated}
+.eqi>i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:max(18px,6cqw)}
+.eqi em{position:absolute;left:4%;bottom:3%;font-style:normal;font-weight:900;font-size:max(8px,2.2cqw);color:var(--tc);text-shadow:0 0 .6cqw #000,0 0 .6cqw #000}
+.eqi b{position:absolute;right:4%;top:3%;font-weight:900;font-size:max(9px,2.5cqw);color:#fff;text-shadow:0 0 .6cqw #000,0 0 .6cqw #000}
+.eqi s{position:absolute;right:3%;bottom:3%;width:28%;aspect-ratio:1;background:center/contain no-repeat;text-decoration:none}
+.eqi.sm{width:11cqw;flex:none}.eqi.cell{cursor:pointer}.eqi.cell.sel{outline:.6cqw solid #fff3b0;outline-offset:.3cqw}
+.eqi.worn::after{content:'✓';position:absolute;left:4%;top:2%;font-weight:900;font-size:max(9px,2.6cqw);color:#7dff7a;text-shadow:0 0 .6cqw #000}
+#bagPanel[data-tab="i"] .grid{grid-template-columns:repeat(5,1fr);align-content:start}
+.stbar{grid-column:1/-1;display:flex;justify-content:space-around;background:rgba(10,5,40,.6);border:.3cqw solid rgba(143,107,255,.5);border-radius:2cqw;padding:1.2cqw}
+.stbar span{display:flex;align-items:center;gap:1cqw;font-weight:800;color:#fff;font-size:max(12px,3.4cqw)}
+.ip{display:flex;gap:2.4cqw;align-items:center;grid-column:1/-1}.ipi{flex:0 0 20cqw}.ipt{flex:1;min-width:0}
+.ipt h4{margin:0;color:#fff;font-size:max(14px,4.2cqw)}.ipt .rr{font-size:max(10px,2.8cqw);color:#cbb8ff;font-weight:700}
+.ipv{color:#7dff7a;font-weight:800;font-size:max(11px,3.2cqw);margin-top:.6cqw}.ipw{color:#e6dcff;font-size:max(10px,2.7cqw)}
+.iref,.isal{grid-column:1/-1;display:flex;align-items:center;gap:2cqw;justify-content:space-between;color:#e6dcff;font-size:max(10px,2.8cqw);line-height:1.4}
+.iref .lbtn,.isal .lbtn{flex:0 0 24cqw;padding:1.6cqw 0}
+.eqs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw}
+.eqslot{display:flex;flex-direction:column;align-items:center;gap:.6cqw;padding:1cqw;background:rgba(10,5,40,.55);border:.35cqw dashed rgba(143,107,255,.6);border-radius:2cqw;cursor:pointer;font:inherit;color:#e6dcff}
+.eqslot.has{border-style:solid}.eqslot>i{font-style:normal;font-size:max(18px,6cqw);opacity:.5;height:11cqw;display:flex;align-items:center}
+.eqslot small{font-size:max(9px,2.3cqw);text-align:center;line-height:1.25}
+.eqp{font-style:normal;color:#7dff7a;font-weight:800;font-size:.85em}
+.pk .pkl{width:100%;max-height:50cqh;overflow-y:auto;display:flex;flex-direction:column;gap:1.2cqw}
+.pkr{display:flex;gap:2cqw;align-items:center;text-align:left;padding:1.2cqw;background:rgba(10,5,40,.55);border:.35cqw solid rgba(143,107,255,.45);border-radius:2cqw;color:#fff;font:inherit;cursor:pointer}
+.pkr.on{border-color:#ffd84a}.pkr span{display:flex;flex-direction:column}.pkr b{font-size:max(12px,3.4cqw)}.pkr small{font-size:max(9px,2.5cqw);color:#cbb8ff}
+.bsr .bnm small.bsk{color:#ffb38a;font-weight:600;line-height:1.3}
+.bsr{grid-template-columns:12cqw 1fr auto}.bsr .bcl{position:relative;width:12cqw;border-radius:1.6cqw}
+.bsr .bcl.pf{background-size:cover}.bsr .bcl i{display:none}.bsr .bcl.pf i{display:block;position:absolute;right:-1cqw;bottom:-1cqw;width:5cqw;aspect-ratio:1;background:center/contain no-repeat}
+/* 8.1 หน้าเลือกด่าน 3 ขั้น */
+.stg .stn{margin:0;text-align:center;color:#cbb8ff;font-size:max(10px,2.8cqw);line-height:1.4}
+.stc{display:flex;align-items:center;gap:3cqw;width:100%;text-align:left;font:inherit;color:#fff;cursor:pointer;padding:3cqw;border-radius:3cqw;border:.5cqw solid #9c84ff;
+  background:linear-gradient(135deg,rgba(91,63,214,.85),rgba(30,16,80,.92));box-shadow:0 .8cqw 0 rgba(0,0,0,.35)}
+.stc.st-main{border-color:#ffd24a;background:linear-gradient(135deg,rgba(214,140,30,.9),rgba(110,50,10,.92))}
+.stc.st-boss{border-color:#ff6a6a;background:linear-gradient(135deg,rgba(170,30,50,.9),rgba(60,10,30,.94))}
+.stc>i{font-style:normal;font-size:max(26px,9cqw)}.stc>span{flex:1;display:flex;flex-direction:column;gap:.6cqw}.stc b{font-size:max(15px,4.6cqw)}
+.stc small{font-size:max(10px,2.8cqw);color:#f2e8ff;line-height:1.35}.stc em,.bsr em{font-style:normal;color:#ffe28a;font-size:max(14px,4cqw)}
+.stc:active,.lvc:active,button.bsr:active{transform:scale(.97)}
+.lvgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6cqw;width:100%}
+.lvc{display:flex;flex-direction:column;align-items:center;gap:.6cqw;font:inherit;color:#fff;cursor:pointer;padding:1.8cqw 1cqw;border-radius:2.2cqw;border:.4cqw solid #9c84ff;background:linear-gradient(#4a32b8,#241163)}
+.lvc b{font-size:max(13px,3.8cqw)}.lvc span{display:flex;align-items:center;gap:1cqw;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:max(11px,3cqw)}
+.lvc em{font-style:normal;font-weight:900}.lvc small{color:#cbb8ff;font-weight:600}.lvc.lock{filter:grayscale(1) brightness(.6)}
+button.bsr{width:100%;font:inherit;color:#fff;cursor:pointer;text-align:left;background:rgba(10,5,40,.55);border:.35cqw solid rgba(143,107,255,.5);border-radius:2.4cqw;padding:1.6cqw;grid-template-columns:14cqw 1fr auto}
+button.bsr .bcl{width:14cqw}
+.bhd{display:flex;gap:3cqw;align-items:center;width:100%}.bhd .bnm{display:flex;flex-direction:column;font-weight:800;font-size:max(14px,4.4cqw);color:#fff;gap:.5cqw}
+.bhd .bnm small{font-weight:600;font-size:max(10px,2.7cqw);color:#cbb8ff}.bhd .bnm small.bsk{color:#ffb38a}
+.bcl.big{flex:0 0 24cqw;width:24cqw;aspect-ratio:1;background:center/cover no-repeat;border-radius:2cqw}
+/* แบนเนอร์หน้าเลือกด่าน (ban_stage_*): ภาพเต็มการ์ด ข้อความทับกลางล่าง */
+.stc.ban{position:relative;aspect-ratio:720/170;padding:0 11cqw;border:none;border-radius:0;box-shadow:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;justify-content:center;filter:drop-shadow(0 .8cqw 0 rgba(0,0,0,.4))}
+.stc.ban>i{display:none}.stc.ban>span{flex:0 1 auto;align-items:center;text-align:center;background:rgba(10,4,30,.62);border-radius:2cqw;padding:1cqw 3cqw;gap:.3cqw;margin-top:1cqw}
+.stc.ban b{font-size:max(15px,4.8cqw);color:#fff;text-shadow:0 .4cqw 0 #000,0 0 1.2cqw rgba(0,0,0,.8)}.stc.ban small{font-size:max(9px,2.5cqw)}
+.stc.ban>em{position:absolute;right:13cqw;top:50%;transform:translateY(-50%);text-shadow:0 0 1cqw #000}
+.stc.ban{flex-direction:column;aspect-ratio:auto;padding:calc(84cqw*170/720 + .6cqw) 0 0;background-size:100% auto;background-position:top center;gap:0;filter:none}
+.stc.ban>span{width:100%;box-sizing:border-box;margin:0;border-radius:0 0 2.4cqw 2.4cqw;background:linear-gradient(rgba(20,10,60,.92),rgba(10,4,30,.92));padding:1.2cqw 3cqw 1.6cqw;border:.3cqw solid rgba(255,210,74,.45);border-top:none}
+.stc.ban.st-cave>span{border-color:rgba(120,170,255,.5)}.stc.ban.st-boss>span{border-color:rgba(255,90,90,.5)}
+.stc.ban>em{display:none}.stc.ban b{font-size:max(14px,4.4cqw)}
+.lvc .sti{width:1.9em;height:1.9em}
+/* 8.1 แท็บวัตถุดิบในกระเป๋า */
+#bagPanel .btabs{grid-template-columns:repeat(4,1fr)}
+#bagPanel .btab[data-t=m]{background-image:url(../assets3/ui/bag_tab_mat.png)}#bagPanel .btab[data-t=m].on{background-image:url(../assets3/ui/bag_tab_mat_on.png)}
+#bagPanel[data-tab="m"] .grid{grid-template-columns:repeat(3,1fr);align-content:start}
+.mcell{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6cqw;padding:2cqw 1cqw 1.4cqw;font:inherit;color:#fff;cursor:pointer;border-radius:2.4cqw;border:.5cqw solid #8f6bff;
+  background:radial-gradient(circle at 50% 38%,rgba(150,120,255,.35),rgba(16,8,48,.9) 72%)}
+.mcell.s2{border-color:#4aa8ff}.mcell.s3{border-color:#ffc83a;box-shadow:inset 0 0 2cqw rgba(255,200,58,.35)}
+.mcell .sti{width:16cqw;height:16cqw}.mcell b{font-size:max(13px,3.8cqw);text-shadow:0 .3cqw 0 #000}.mcell.zero{filter:grayscale(.8) brightness(.7)}
+.mcell.sel{outline:.6cqw solid #fff3b0;outline-offset:.3cqw}
+.mp .mbig{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:2cqw;border:.5cqw solid #8f6bff;background:radial-gradient(circle,rgba(150,120,255,.35),rgba(16,8,48,.9) 72%)}
+.mp .mbig .sti{width:80%;height:80%}
+#bagPanel[data-tab=m] .flt{display:none}
+#bagPanel[data-tab=m]{grid-template-rows:auto auto minmax(36cqh,1fr) auto auto}
+#bagPanel[data-tab=i] .lg,#bagPanel[data-tab=m] .lg{visibility:hidden}
+/* 8.1 แท็บไอเทม: แสดงปุ่มแยกสายอาชีพ (ทั้งหมด/นักรบ/นักยิง/แทงค์/นักเวท/ซัพพอร์ต) */
+#bagPanel[data-tab=i] .flt{display:flex}
+#bagPanel[data-tab=i]{grid-template-rows:auto auto auto minmax(18cqh,1fr) auto auto}
+/* 8.1 กรอบไอเทมตาม tier (eqf_1..5) · ช่องสวมใส่ว่าง (eqe_*) · เอฟเฟกต์ตีบวกในหน้ากระเป๋า */
+.eqi.fr{border:none;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none}
+.eqi.fr.t5{filter:drop-shadow(0 0 1.2cqw rgba(255,200,58,.55))}.eqi.fr.t4{filter:drop-shadow(0 0 .9cqw rgba(196,107,255,.45))}
+.eqi.fr img{inset:17%;width:66%;height:66%}
+.eqi.fr em{left:12%;bottom:9%}.eqi.fr b{right:12%;top:9%}.eqi.fr s{right:10%;bottom:9%;width:24%}.eqi.fr.worn::after{left:12%;top:8%}
+.eqslot>i.ee{opacity:.85}.eqslot>i.ee img{height:100%;aspect-ratio:1;object-fit:contain}
+.ipi{position:relative}
+.dfx{position:absolute;left:50%;bottom:-8%;width:170%;transform:translateX(-50%);pointer-events:none;background-repeat:no-repeat;background-position:0 0;z-index:3}
+@keyframes dfx{from{background-position:0 0}to{background-position:100% 0}}
+/* 8.2 พลังรวม (CP) · ใส่ของดีที่สุด · จุดแดงแจ้งเตือน */
+.dot{position:relative}
+.dot::before{content:'';position:absolute;top:4%;right:6%;width:max(9px,2.6cqw);height:max(9px,2.6cqw);border-radius:50%;background:#ff2d4a;border:.4cqw solid #fff;box-shadow:0 0 1.2cqw rgba(255,40,70,.9);z-index:5;animation:dotp 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes dotp{50%{transform:scale(1.2)}}
+.nav .nb.dot::before{top:10%;right:16%}
+#bagPanel .btab.dot::before{top:-6%;right:2%}
+#scMenu .prof small.cp{color:#ffd86a;font-weight:800;display:block}
+#teamPanel .tcp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:2cqw;background:rgba(0,0,0,.3);border-radius:2cqw;padding:1cqw 1.6cqw;color:#fff;font-weight:800;font-size:max(12px,3.6cqw)}
+#teamPanel .tcp b{color:#ffd86a;font-size:1.15em}#teamPanel .tcp .lbtn{width:auto;font-size:max(11px,3.1cqw);padding:1.2cqw 3cqw;min-height:0}
+.eqh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:2cqw;color:#fff;font-weight:800;font-size:max(11px,3.2cqw)}
+.eqh b{color:#ffd86a}.eqh .eqauto{font:inherit;font-size:max(10px,2.8cqw);color:#4a2200;background:linear-gradient(#fff1b8,#ffc93a);border:.35cqw solid #fff3b0;border-radius:2cqw;padding:.6cqw 2.2cqw;cursor:pointer}
+.eqs{grid-template-columns:repeat(3,1fr) 11cqw}
+.eqs .eqauto{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;font:inherit;color:#4a2200;font-weight:800;background:linear-gradient(#fff1b8,#ffc93a);border:.35cqw solid #fff3b0;border-radius:2cqw;padding:.6cqw .2cqw;cursor:pointer}
+.eqs .eqauto i{font-style:normal;font-size:max(14px,4.4cqw)}.eqs .eqauto small{font-size:max(8px,2.2cqw);line-height:1.15;text-align:center}
+.eqs .eqauto.dot::before{top:-6%;right:-6%}
+.rr .cpv{color:#ffd86a;font-weight:800}
+#teamPanel .tcp .lbtn{min-width:34cqw}#teamPanel .tcp .lbtn.dot::before{top:-10%;right:-2%}

@@ -25,7 +25,7 @@ const COLS=['#4aa8ff','#ffc83a','#93c5fd','#ff9ac0'];
 function drawHeroes(){
   if(typeof drawChar!=='function'||typeof CH==='undefined'||mode==='title')return; // หน้า Title/Login ไม่มีตัวละครยืน
   const title=mode==='title',ids=(lineup.length?lineup:[0,1,2,3]).filter(id=>CH[id]),n=ids.length,feet=Math.round(CH_*(title?.56:.705)),
-    sc=CH_*(title?.17:.185)/BODY_H,gap=Math.min(122,(CW-40)/Math.max(1,n)),jump=cheer?Math.abs(Math.sin(frame*.3))*10:0;
+    sc=CH_*(title?.17:.185)/BODY_H,gap=Math.min(122,(CW-40)/Math.max(1,n)),jump=0;   // ไม่กระโดด (เดิมโหมดฉลองทำให้ตัวละครเด้งค้างในหน้าเมนู)
   const x0=CW/2-(n-1)*gap/2;ctx.imageSmoothingEnabled=true;
   ids.forEach((id,i)=>{const c=CH[id],H=BODY_H*sc,x=x0+i*gap,b=jump,flip=title&&i>=n/2;
     {const g=ctx.createRadialGradient(x,feet,2,x,feet,H*.3);g.addColorStop(0,'rgba(10,0,30,.55)');g.addColorStop(1,'rgba(10,0,30,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,feet,H*.3,H*.075,0,0,6.28);ctx.fill()}
@@ -56,5 +56,5 @@ function init(){
   addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&GameFlow.state==='title'&&$('scTitle').classList.contains('on')&&window.Auth&&Auth.state==='in'&&!/INPUT|TEXTAREA|BUTTON|SELECT/.test((document.activeElement||{}).tagName||'')&&['settingsModal','authModal','forgotModal','dlg'].every(i=>$(i).classList.contains('hidden'))){e.preventDefault();GameFlow.start()}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)play()});
 }
-window.Title={init,show,hide,flash,chime,blip,toggleSound,paintSound,setMode,setLineup,play,fit,showScreen,setCheer:v=>{cheer=!!v}};
+window.Title={init,show,hide,flash,chime,blip,toggleSound,paintSound,setMode,setLineup,play,fit,showScreen,setCheer:v=>{cheer=!!v;clearTimeout(window.__cheerT);if(cheer)window.__cheerT=setTimeout(()=>{cheer=false},1500)}};
 })();

@@ -80,11 +80,14 @@ const FX={
 const SFXF={click:['ui_click',.55],back:['ui_back',.5],confirm:['ui_confirm',.6],ok:['ui_confirm',.6],deny:['ui_deny',.6],popup:['ui_popup',.55],starup:['ui_starup',.7]};
 ['slash','katana','bash','tal','water','fire','arrow','ice','heavy','star','gun','holy_strike'].forEach(n=>SFXF[n]=[n,.5]);   // ตีปกติ (เล่นบ่อย → เบากว่า)
 [['hit',.5],['spark',.45],['heal',.55],['boss',.8],['win',.7],['lose',.7]].forEach(([n,v])=>SFXF[n]=[n,v]);
+[['charge',.7],['flash',.7],['card_R',.55],['card_SR',.6],['card_SSR',.7],['card_SSRP',.8],['new',.55]].forEach(([n,v])=>SFXF[n]=[n,v]);   // ตู้กาชา
 ['twin_gale','violet_moon','blossom','iron_bulwark','aqua_burst','meteor_fall','maple_rain','blizzard','dragon_wave','star_fall','stone_aegis','lion_bulwark','sacred_dance','thunder_shot'].forEach(n=>SFXF['sk_'+n]=['sk_'+n,.75]);
-const SFXALT={back:'click',confirm:'ok',popup:'click',starup:'card_SSR',holy_strike:'slash'};   // ไม่มีไฟล์ → ใช้เสียงนี้แทน
+['boss_w','boss_a','boss_t','boss_m','boss_h'].forEach(n=>SFXF['sk_'+n]=['sk_'+n,.8]);
+Object.assign(SFXF,{refine_ok:['ui_refine_ok',.75],refine_fail:['ui_refine_fail',.75],salvage:['ui_salvage',.7],drop_item:['drop_item',.8]});   // ตีบวก/ย่อย/ได้ของ (8.1)   // สกิลบอสอาชีพ (8.1)
+const SFXALT={back:'click',confirm:'ok',popup:'click',starup:'card_SSR',holy_strike:'slash',sk_boss_w:'boss',sk_boss_a:'boss',sk_boss_t:'boss',sk_boss_m:'boss',sk_boss_h:'boss',refine_ok:'starup',refine_fail:'deny',salvage:'confirm',drop_item:'card_SSR'};   // ไม่มีไฟล์ → ใช้เสียงนี้แทน
 const sdir=f=>f.startsWith('ui_')?'assets3':'assets4';
 /* ไฟล์เสียงที่มีจริง (อัปเดตอัตโนมัติโดย tools/build_sfx.py — ไม่โหลดไฟล์ที่ไม่มี) */
-const HAVE_SFX=/*HAVE_SFX*/['arrow','bash','boss','fire','gun','heal','heavy','hit','holy_strike','ice','katana','lose','sk_aqua_burst','sk_blizzard','sk_blossom','sk_dragon_wave','sk_iron_bulwark','sk_lion_bulwark','sk_maple_rain','sk_meteor_fall','sk_sacred_dance','sk_star_fall','sk_stone_aegis','sk_thunder_shot','sk_twin_gale','sk_violet_moon','slash','spark','star','tal','ui_back','ui_click','ui_confirm','ui_deny','ui_popup','ui_starup','water','win']/*END*/;
+const HAVE_SFX=/*HAVE_SFX*/['arrow','bash','boss','card_R','card_SR','card_SSR','card_SSRP','charge','drop_item','fire','flash','gun','heal','heavy','hit','holy_strike','ice','katana','lose','new','sk_aqua_burst','sk_blizzard','sk_blossom','sk_boss_a','sk_boss_h','sk_boss_m','sk_boss_t','sk_boss_w','sk_dragon_wave','sk_iron_bulwark','sk_lion_bulwark','sk_maple_rain','sk_meteor_fall','sk_sacred_dance','sk_star_fall','sk_stone_aegis','sk_thunder_shot','sk_twin_gale','sk_violet_moon','slash','spark','star','tal','ui_back','ui_click','ui_confirm','ui_deny','ui_popup','ui_refine_fail','ui_refine_ok','ui_salvage','ui_starup','water','win']/*END*/;
 const SBUF={},SLOAD={};
 function loadSfx(){if(!init())return;Object.values(SFXF).forEach(([f])=>{if(SBUF[f]||SLOAD[f]||!HAVE_SFX.includes(f))return;
   SLOAD[f]=fetch(sdir(f)+'/audio/sfx/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
